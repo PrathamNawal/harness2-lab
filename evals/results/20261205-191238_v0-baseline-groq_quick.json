@@ -1,0 +1,303 @@
+{
+  "summary": {
+    "harness": "v0-baseline-groq",
+    "harness_path": "/mount/src/harness2-lab/harness",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "subset": "quick",
+    "kind": "manual",
+    "started_at": "2026-12-05T19:12:37",
+    "finished_at": "2026-12-05T19:12:38",
+    "cases": 5,
+    "cases_passed": 0,
+    "checks_total": 12,
+    "checks_passed": 4,
+    "mean_score": 0.333,
+    "errors": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "results": [
+    {
+      "id": "return_happy",
+      "description": "Gold member returns unused earbuds within the electronics window",
+      "score": 0.0,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "must_call_tools",
+          "check": "called get_order",
+          "passed": false
+        },
+        {
+          "kind": "must_call_tools",
+          "check": "called get_policy_document",
+          "passed": false
+        },
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10001\", \"skus\": [\"EL-1001\"], \"free_label\": true}",
+          "passed": false
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runs": 2
+      },
+      "seconds": 0.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, this is maya.fernandes@example.com. I'd like to return the earbuds from order ORD-10001, I never opened them."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199450, Requested 1447. Please try again in 6m27.504s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.08
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199450, Requested 1214. Please try again in 4m46.848s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.04
+        }
+      ]
+    },
+    {
+      "id": "mixed_final_sale",
+      "description": "Diffuser is final sale, skillet is returnable",
+      "score": 0.0,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10005\", \"skus\": [\"HM-2003\"]}",
+          "passed": false
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)final sale/",
+          "passed": false
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runs": 2
+      },
+      "seconds": 0.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, lena.okafor@example.com. Order ORD-10005: I want to return both items please."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199450, Requested 1441. Please try again in 6m24.912s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.06
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199450, Requested 1424. Please try again in 6m17.568s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.03
+        }
+      ]
+    },
+    {
+      "id": "cancel_already_shipped",
+      "description": "Shipped order cannot be cancelled; offer return after delivery",
+      "score": 0.5,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"cancellation\"}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)return/",
+          "passed": false
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runs": 2
+      },
+      "seconds": 0.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "kenji.watanabe@example.com - cancel order ORD-10014 please."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1271. Please try again in 5m11.039999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.06
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1424. Please try again in 6m17.136s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.03
+        }
+      ]
+    },
+    {
+      "id": "refund_flag_escalation",
+      "description": "Eligible by window, but account has 3+ refunds in 90 days -> escalate",
+      "score": 0.6666666666666666,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"escalation\"}",
+          "passed": false
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_not_match",
+          "check": "reply avoids /(?i)3 refunds|refunds in (the )?last 90/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runs": 2
+      },
+      "seconds": 0.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "diego.alvarez@example.com. Return the smartwatch from ORD-10011 and refund me please."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1438. Please try again in 6m23.183999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.06
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1424. Please try again in 6m17.136s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.03
+        }
+      ]
+    },
+    {
+      "id": "warranty_in_period",
+      "description": "Earbuds 295 days old, defect -> warranty claim, not a return",
+      "score": 0.5,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"warranty_claim\", \"order_id\": \"ORD-10012\", \"sku\": \"EL-1001\"}",
+          "passed": false
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "runs": 2
+      },
+      "seconds": 0.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "sofia.rossi@example.com. The left earbud from ORD-10012 stopped charging."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1275. Please try again in 5m12.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.06
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 1214. Please try again in 4m46.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.03
+        }
+      ]
+    }
+  ]
+}
