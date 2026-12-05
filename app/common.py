@@ -50,7 +50,12 @@ def groq_key_sidebar():
             st.markdown("### 🔒 Owner passcode")
             st.text_input("Needed to run the loop or evals here", type="password", key="passcode",
                           label_visibility="collapsed", placeholder="only the owner needs this")
-            st.caption("✓ Owner mode" if can_write() else "Anyone can chat. Running the loop or evals needs the passcode.")
+            if can_write():
+                st.caption("✓ Owner mode: you can run the loop and evals.")
+            elif entered_passcode():
+                st.caption("✗ That passcode doesn't match LAB_PASSCODE in the app's secrets.")
+            else:
+                st.caption("Anyone can chat. Running the loop or evals needs the passcode. Press Enter after typing it.")
         st.divider()
         live = V.live_version() if V.HISTORY.exists() else "v000 (not snapshotted yet)"
         st.caption(f"Live harness: **{live}**  \nModel: `{load_harness().config['model']}`")
@@ -58,20 +63,31 @@ def groq_key_sidebar():
         st.caption(persist.describe())
 
 
-def owner_passcode():
+def owner_passcode() -> str:
+    """LAB_PASSCODE from Streamlit secrets or the environment, as text.
+
+    Secrets are TOML, so `LAB_PASSCODE = 1234` arrives as a number, not "1234".
+    Compare as trimmed text so a number, quotes or stray spaces don't lock the owner out."""
+    code = None
     try:
         if "LAB_PASSCODE" in st.secrets:
-            return st.secrets["LAB_PASSCODE"]
+            code = st.secrets["LAB_PASSCODE"]
     except Exception:
         pass
-    return os.environ.get("LAB_PASSCODE")
+    if code is None:
+        code = os.environ.get("LAB_PASSCODE")
+    return "" if code is None else str(code).strip()
+
+
+def entered_passcode() -> str:
+    return str(st.session_state.get("passcode") or "").strip()
 
 
 def can_write() -> bool:
     """On a public hosted app, only the owner (who knows LAB_PASSCODE) may run the loop or evals,
     because those change the live harness and the saved history. Chat is open to anyone with a key."""
     code = owner_passcode()
-    return not code or st.session_state.get("passcode") == code
+    return not code or entered_passcode() == code
 
 
 def has_key() -> bool:
