@@ -5,6 +5,8 @@ They check the backend, the harness loader, the scorer, and the agent loop
 """
 
 import json
+
+import pytest
 from groq.types.chat import ChatCompletion
 
 from agent.agent import SupportSession, build_model
@@ -155,3 +157,32 @@ def test_anthropic_provider_still_works():
     assert SupportSession(h, model=model).send("hello") == "Hi!"
     assert "".join(b["text"] for b in requests[0]["system"]) == h.render_system()
     assert requests[0]["output_config"] == {"effort": "medium"}
+
+
+def _failing_model(message):
+    """A real Agno model whose API call fails, the way a Groq rate limit does."""
+    model = build_model(load_harness(), api_key="test-key")
+
+    def create(**kwargs):
+        raise RuntimeError(message)
+    model.get_client().chat.completions.create = create
+    return model
+
+
+def test_failed_model_call_is_an_error_not_a_score():
+    """A rate-limited run used to score 0.333 with zero tokens (default-pass checks). It must be an error."""
+    from evals.run_evals import load_cases, run_case, run_is_usable
+    case = next(c for c in load_cases() if c["id"] == "refund_flag_escalation")
+    r = run_case(load_harness(), case, model_factory=lambda h: _failing_model("Internal server error"), rate_limit_wait=0)
+    assert r["error"] and r["score"] == 0.0 and not r["all_passed"]
+    assert not run_is_usable({"errors": 1, "input_tokens": 100, "output_tokens": 5})
+    assert not run_is_usable({"errors": 0, "input_tokens": 0, "output_tokens": 0})   # the old bogus baseline
+    assert run_is_usable({"errors": 0, "input_tokens": 100, "output_tokens": 5})
+
+
+def test_daily_limit_stops_the_eval():
+    from evals.run_evals import DailyLimitReached, load_cases, run_case
+    case = load_cases(only=["return_happy"])[0]
+    msg = "Error code: 429 - Rate limit reached on tokens per day (TPD): Limit 200000, Used 199450"
+    with pytest.raises(DailyLimitReached):
+        run_case(load_harness(), case, model_factory=lambda h: _failing_model(msg), rate_limit_wait=0)

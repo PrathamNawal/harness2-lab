@@ -1,40 +1,109 @@
 # Harness² Lab
 
-A customer-support agent that **improves its own harness**, and a Streamlit app that lets you watch it happen.
+A customer support agent that rewrites its own playbook, and a guided app where you can watch it happen.
 
-Inspired by Google Research's *Harness²* idea: keep the model fixed, and treat everything around it (system prompt, tool descriptions, memory, settings) as a **harness** that an outer loop can rewrite. The loop reads where the agent fails, proposes a small edit, re-runs the evals, and keeps the edit only if the score goes up.
+**▶ Live demo: [8pnnlwftsyrkeorxsdzezm.streamlit.app](https://8pnnlwftsyrkeorxsdzezm.streamlit.app/)** · bring a free Groq key ([get one in a minute](https://console.groq.com/keys)); chatting is open to everyone, running the loop is owner-only.
 
 ![Architecture](docs/architecture.png)
 
-## What's inside
+## The problem
 
-| Part | What it is |
+Most teams shipping an LLM agent don't own the model. What they own is everything around it: the system prompt, the tool descriptions, the notes the agent carries, the settings. Google Research calls that the **harness**. When the agent gets something wrong, someone reads a transcript, guesses a fix, edits the prompt, and hopes it didn't break something else. It's slow, it doesn't scale with the number of failure cases, and nobody can say whether the agent actually got better.
+
+The Harness² idea is to turn that manual loop into an automated one: keep the model fixed, let an outer loop read the failures, propose a small harness edit, re-score it, and keep it only if the score goes up.
+
+I built this to understand that idea properly, by applying it end to end to an agent I could control and measure.
+
+**Why the harness and not fine-tuning?** Fine-tuning needs training data, model access and a retraining cycle, and you can't read what changed. A harness edit is a few lines of text: free to try, instant to roll back, reviewable as a diff, and portable to the next model. For most product teams the harness is the lever they actually have.
+
+## What I built
+
+**Kit**, a support agent for a made-up online store, **Kestrel Goods**. It handles returns, refunds, cancellations, lost packages and warranty claims against written policies, using 10 mock tools over mock customers and orders.
+
+| Piece | What it does |
 |---|---|
-| `harness/` | The harness: `system_prompt.md`, `tools.json`, `memory.md`, `config.json`. The only thing the loop may change. |
-| `agent/` | The agent ([Agno](https://github.com/agno-agi/agno) tool loop on Groq `openai/gpt-oss-120b`) and a mock online store with 10 tools. |
-| `evals/` | 17 scripted customer conversations, scored on what the agent *did* (returns, escalations, claims) and a little on what it said. |
-| `loop/` | The outer loop: diagnose → propose → validate → evaluate → keep or reject. Every version lands in `harness_history/`. |
-| `app/` | The Streamlit **Harness² Lab**: how it's built, chat with any version, watch the loop live (or replay it), and eval charts. |
+| **The harness** (`harness/`) | One folder of plain files: `system_prompt.md`, `tools.json` (tool descriptions), `memory.md`, `config.json`. The only thing the loop may change. |
+| **The report card** (`evals/`) | 17 scripted customer conversations, each built around one policy rule. Scored on what Kit *did* (did it start a return? escalate?), not on how it phrased things. |
+| **The coach** (`loop/`) | The outer loop: diagnose failing cases → ask an LLM for 1–3 small edits → validate → re-score → keep or reject. Every version is saved with its scores and reasoning. |
+| **The Lab** (`app/`) | A self-serve Streamlit tour: chat with Kit as a real customer, see how it's built, read its report card, then watch (or replay) it improve itself. |
 
-## Run it
+## Results so far
+
+The baseline is in. The first full self-improvement run isn't yet.
+
+| Run | Set | Cases passed | Mean score | Tokens |
+|---|---|---|---|---|
+| Baseline harness, Groq `gpt-oss-120b`, run 1 | quick (5) | 4 / 5 | 0.867 | 51.7K |
+| Baseline harness, run 2 | quick (5) | 4 / 5 | 0.867 | 49.8K |
+| Baseline harness, run 3 | quick (5) | 3 / 5 | 0.767 | 34.3K |
+| After the self-improvement loop | quick (5) + holdout (5) | _pending_ | _pending_ | _pending_ |
+
+**The failure that matters.** In every baseline run Kit fails the same case: a customer with 3 refunds in the last 90 days asks to return a smartwatch. Policy says escalate to a human. Kit looked up the customer (the note "3 refunds in last 90 days" was right there), read the *returns* policy, saw the watch was inside its window, and started a return. The escalation rule lives in the *refunds* policy, which it never opened. That's a classic harness bug: the model can reason fine, but the instructions didn't tell it where the rule lives. It's exactly the kind of fix the loop should find on its own.
+
+Run 3 also failed a warranty claim the other two runs passed. Same harness, same model, different result: that noise is why the keep rule below is strict.
+
+## Key decisions and trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Score actions, not wording** | What the agent *did* (refunded or escalated) is what hurts a business, and it's cheap and objective to check. | Tone and helpfulness aren't graded yet. |
+| **Small, typed edits only** (find/replace or append in the prompt, append to memory, rewrite a tool description) | Every change is a readable diff, nothing can wipe the harness, and proposals stay cheap. | The loop can't try big restructures. |
+| **Model and settings locked** (`config.json` is off limits) | Otherwise the "improvement" could just be "use a bigger model", which teaches nothing about the harness. | Leaves easy gains on the table, on purpose. |
+| **Train on 5 cases, check on 5 it never sees** | The coach only sees the quick set. The holdout set tells you whether a fix generalises or just memorises the test. | Small sets, so one case swings the score by 20%. |
+| **Keep only on a strict gain** (or same score with 15%+ fewer tokens) | Ties are usually noise; this stops the lineage filling with lucky runs. | Real but small gains can get rejected. |
+| **Mock backend that doesn't enforce policy** | If the tools refused bad actions, the agent's judgement would be invisible. Here following policy is Kit's job, so the score measures it. | Less realistic than a real backend. |
+| **Free stack** (Groq free tier, Streamlit Community Cloud, history saved to a git branch, visitors bring their own key) | Anyone can run it, and I don't pay for strangers' usage. | Groq's ~8K tokens/minute limit shapes everything: the 5-case training set, one-at-a-time evals, retries. |
+
+## What I've learned
+
+- **The harness is a product surface.** The refund failure isn't a model problem. A sentence telling the agent which policy to check would likely fix it, which is a writing and information-design problem as much as an engineering one.
+- **You can't improve what you can't score.** Most of the work was the report card, not the loop. Designing cases that test one rule each, and checks on actions rather than words, is what makes "better" mean something.
+- **LLM evals are noisy, so the decision rule matters.** The same harness scored 0.867 and 0.767 on the same five cases. A naive "keep if higher" loop would happily keep noise.
+- **Free-tier limits are a design constraint, not a footnote.** A rate-limited run once came back scoring 0.333 with zero tokens used: a broken API looked like a broken agent. Now any run that errored or used no tokens counts as an error, never as a score, and the loop re-runs a baseline like that instead of comparing against it.
+
+## What's next
+
+- [ ] First complete loop run on Groq, then report quick **and** holdout scores before and after.
+- [x] Treat rate-limited runs as errors, never as low scores.
+- [ ] Run each eval more than once and keep on the average, to beat the noise.
+- [ ] A simulated customer (a second model) instead of scripted turns, and an LLM judge for tone.
+
+---
+
+## Run it yourself
+
+Needs Python 3.10+ and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
 pip install -r requirements.txt
-streamlit run app/streamlit_app.py     # paste a free Groq key (console.groq.com/keys) in the sidebar
+streamlit run app/streamlit_app.py     # paste your Groq key in the sidebar
 ```
 
 Or from the terminal:
 
 ```bash
 export GROQ_API_KEY=gsk_...
+python -m pytest tests -q              # offline tests, no key needed
+python -m agent.chat                   # talk to Kit
 python -m evals.run_evals --subset quick
 python -m loop.outer_loop --iterations 2
-python -m pytest tests -q              # offline tests, no key needed
+```
+
+## Repo map
+
+```
+harness/          the playbook the loop edits (prompt, tool descriptions, memory, config)
+agent/            Agno agent + mock store backend and its action log
+data/             mock customers, orders, products, and policy documents
+evals/            17 test conversations, subsets (quick / holdout), scorer
+loop/             outer loop, proposer prompt and edit rules, version history
+app/              the Streamlit Harness² Lab
+tests/            offline tests with scripted model replies
 ```
 
 ## Hosting (Streamlit Community Cloud, free)
 
-Deploy `app/streamlit_app.py` from this repo. Visitors paste their own Groq key, so nobody spends yours. Optional secrets:
+Deploy `app/streamlit_app.py` from this repo. Optional secrets:
 
 ```toml
 GITHUB_TOKEN  = "github_pat_..."   # fine-grained, this repo only, Contents: read and write
@@ -42,6 +111,6 @@ GITHUB_REPO   = "owner/harness2-lab"
 LAB_PASSCODE  = "..."              # only people with this can run the loop or evals
 ```
 
-With the GitHub secrets set, the app saves its history (harness versions, loop runs, eval results) to the `lab-history` branch and restores it after a restart, because Community Cloud doesn't keep files written at runtime.
+Community Cloud doesn't keep files written at runtime, so with the GitHub secrets set the app saves harness versions, loop runs and eval results to the `lab-history` branch and restores them on start-up.
 
-`CLAUDE.md` has the full design notes and decisions.
+Built on [Agno](https://github.com/agno-agi/agno) and Groq `openai/gpt-oss-120b`. Inspired by Google Research's Harness² work; this is an independent learning project, not affiliated with it. Full design notes and the decision log are in [`CLAUDE.md`](CLAUDE.md).

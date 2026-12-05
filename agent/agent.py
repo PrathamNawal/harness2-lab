@@ -101,6 +101,10 @@ def build_agent(harness: Harness, backend: StoreBackend, model: Model | None = N
     )
 
 
+class ModelRunError(RuntimeError):
+    """The model call failed (rate limit, API error). The turn has no real agent output."""
+
+
 class SupportSession:
     """One customer conversation. Same interface the evals use: send(), trace, actions, usage."""
 
@@ -132,7 +136,8 @@ class SupportSession:
         # Agno joins text from every step ("Let me check.It is..."); show the customer the final message.
         finals = [m for m in (run.messages or []) if m.role == "assistant" and isinstance(m.content, str) and m.content.strip()]
         reply = finals[-1].content if finals else all_text
-        if getattr(run, "status", None) is not None and str(run.status).lower().endswith("error"):
+        failed = getattr(run, "status", None) is not None and str(run.status).lower().endswith("error")
+        if failed:
             self.trace.append({"type": "warning", "text": f"run status {run.status}"})
         self.trace.append({"type": "assistant", "text": all_text, "latency_s": round(time.time() - t0, 2)})
 
@@ -140,4 +145,8 @@ class SupportSession:
             self.usage["input_tokens"] += run.metrics.input_tokens or 0
             self.usage["output_tokens"] += run.metrics.output_tokens or 0
         self.usage["runs"] += 1
+        if failed:
+            # Agno reports API failures (e.g. a Groq 429) as an errored run whose content is the error
+            # text, not as an exception. Raise so evals record an error instead of scoring the empty turn.
+            raise ModelRunError(all_text.strip() or f"run status {run.status}")
         return reply

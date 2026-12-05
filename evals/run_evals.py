@@ -45,6 +45,15 @@ class DailyLimitReached(RuntimeError):
     """Groq's free daily token/request cap is used up. Nothing to do but wait for tomorrow."""
 
 
+def run_is_usable(summary: dict) -> bool:
+    """A run can be compared with others only if no case errored and the model actually ran.
+
+    A run that hit Groq's rate limit used zero tokens and scored only the checks that
+    pass by default (e.g. "did NOT start a return"), so its score means nothing.
+    """
+    return not summary.get("errors") and (summary.get("input_tokens", 0) + summary.get("output_tokens", 0)) > 0
+
+
 def load_cases(only=None, subset=None):
     cases = [json.loads(l) for l in CASES.read_text().splitlines() if l.strip()]
     if subset and subset != "all":

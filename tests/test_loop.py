@@ -100,3 +100,36 @@ def test_invalid_proposal_is_logged_not_fatal(sandbox):
     Loop(sandbox, model_factory=_agent_factory, llm=bad, on_event=events.append).run(1, "quick")
     assert any(e["type"] == "proposal_invalid" for e in events)
     assert V.load_meta("v001", sandbox / "harness_history")["status"] == "invalid"
+
+
+def test_loop_reruns_a_baseline_that_hit_errors(sandbox):
+    """A saved parent eval with zero tokens or errors (a rate-limited run) is never reused as the baseline."""
+    Loop(sandbox, model_factory=_agent_factory, llm=_proposer("- A useless lesson."), on_event=lambda e: None).run(1, "quick")
+    meta = V.load_meta("v000", sandbox / "harness_history")
+    saved = Path(meta["scores"]["quick"]["result_path"])
+    bogus = json.loads(saved.read_text())
+    bogus["summary"].update(errors=2)
+    saved.write_text(json.dumps(bogus))
+    events = []
+    Loop(sandbox, model_factory=_agent_factory, llm=_proposer("- x"), on_event=events.append).run(1, "quick")
+    types = [e["type"] for e in events]
+    assert "eval_reused" not in types
+    assert any(e["type"] == "eval_done" and e["kind"] == "loop-baseline" for e in events)
+
+
+def test_loop_stops_when_candidate_eval_errors(sandbox):
+    def flaky_factory(harness):
+        if "MAGIC" in harness.memory:   # the candidate's evals fail
+            model = build_model(harness, api_key="test-key")
+
+            def create(**kw):
+                raise RuntimeError("Internal server error")
+            model.get_client().chat.completions.create = create
+            return model
+        return _agent_factory(harness)
+    events = []
+    Loop(sandbox, model_factory=flaky_factory, llm=_proposer("- MAGIC lesson"), on_event=events.append).run(2, "quick")
+    assert V.load_meta("v001", sandbox / "harness_history")["status"] == "error"
+    assert "MAGIC" not in (sandbox / "harness" / "memory.md").read_text()
+    assert any(e["type"] == "stopped" and e["reason"] == "eval_errors" for e in events)
+    assert not V.list_versions(sandbox / "harness_history")[-1]["id"] == "v002"

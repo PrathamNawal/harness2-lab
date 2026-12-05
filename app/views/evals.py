@@ -13,7 +13,7 @@ import streamlit as st
 from common import (agent_model_factory, can_write, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
                     has_key, load_cases, load_results)
 from agent.harness import load_harness
-from evals.run_evals import DailyLimitReached, evaluate
+from evals.run_evals import DailyLimitReached, evaluate, run_is_usable
 from evals.run_evals import load_cases as eval_cases
 
 from ui import next_step, step_bar  # noqa: E402
@@ -217,8 +217,12 @@ with tab_run:
         try:
             out = evaluate(h, todo, on_case=_thread_safe(on_case), subset=sub, kind="manual", model_factory=agent_model_factory())
             s = out["summary"]
-            st.success(f"{h.name}: {s['cases_passed']}/{s['cases']} passed · mean score {s['mean_score']:.3f} · "
-                       f"{s['input_tokens'] + s['output_tokens']:,} tokens. Saved to evals/results/.")
+            if not run_is_usable(s):
+                st.warning(f"{s['errors']} of {s['cases']} cases hit errors (usually Groq's rate limit), so this run's score "
+                           "isn't meaningful and is left out of the charts. Wait a minute and try again.")
+            else:
+                st.success(f"{h.name}: {s['cases_passed']}/{s['cases']} passed · mean score {s['mean_score']:.3f} · "
+                           f"{s['input_tokens'] + s['output_tokens']:,} tokens. Saved to evals/results/.")
         except DailyLimitReached as e:
             st.error(f"Groq's daily free quota is used up; try again tomorrow. ({e})")
         import persist
