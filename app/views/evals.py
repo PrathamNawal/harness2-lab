@@ -1,6 +1,9 @@
 """Section 4: how the evals are defined and scored, and how scores move across runs and harness versions."""
 
 import json
+import threading
+
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 import pandas as pd
 import plotly.express as px
@@ -17,6 +20,25 @@ st.title("📊 Understand the evals")
 explain("An <b>eval case</b> is a scripted customer conversation plus <b>checks</b> on what the agent did. "
         "A case's score is the share of its checks that passed; a run's score is the mean over its cases. "
         "This score is the only signal the self-improvement loop optimises, so how it's defined decides what 'better' means.")
+
+def _thread_safe(fn):
+    """Let a progress callback draw even when it is called from a worker thread.
+
+    Streamlit only lets the script's own thread draw. Running evals may call our
+    callback from a thread pool (and a long-running server can keep an older copy of
+    evals/run_evals.py loaded), so attach this script's context to whatever thread calls us."""
+    ctx = get_script_run_ctx()
+
+    def wrapped(*a, **k):
+        if get_script_run_ctx() is None and ctx is not None:
+            add_script_run_ctx(threading.current_thread(), ctx)
+        with _draw_lock:
+            return fn(*a, **k)
+    return wrapped
+
+
+_draw_lock = threading.Lock()
+
 
 cases = load_cases()
 runs = load_results()
@@ -168,7 +190,7 @@ with tab_run:
                          + ("".join(f"  \n  ✗ {c['check']}" for c in r["checks"] if not c["passed"]))
                          + (f"  \n  ⚠️ {r['error'][:200]}" if r["error"] else ""))
         try:
-            out = evaluate(h, todo, on_case=on_case, subset=sub, kind="manual")
+            out = evaluate(h, todo, on_case=_thread_safe(on_case), subset=sub, kind="manual")
             s = out["summary"]
             st.success(f"{h.name}: {s['cases_passed']}/{s['cases']} passed · mean score {s['mean_score']:.3f} · "
                        f"{s['input_tokens'] + s['output_tokens']:,} tokens. Saved to evals/results/.")

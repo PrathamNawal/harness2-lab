@@ -2,6 +2,9 @@
 
 import html
 import json
+import threading
+
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -15,6 +18,25 @@ explain("This is the Harness² loop. Each <b>iteration</b> it reads the failing 
         "(the <b>proposer</b>) to diagnose the root cause and edit the harness, re-runs the evals on that "
         "<b>candidate</b>, and keeps it only if the score goes up. Watch the five stages light up, the diff of the "
         "harness, and the decision.")
+
+def _thread_safe(fn):
+    """Let a progress callback draw even when it is called from a worker thread.
+
+    Streamlit only lets the script's own thread draw. Running evals may call our
+    callback from a thread pool (and a long-running server can keep an older copy of
+    evals/run_evals.py loaded), so attach this script's context to whatever thread calls us."""
+    ctx = get_script_run_ctx()
+
+    def wrapped(*a, **k):
+        if get_script_run_ctx() is None and ctx is not None:
+            add_script_run_ctx(threading.current_thread(), ctx)
+        with _draw_lock:
+            return fn(*a, **k)
+    return wrapped
+
+
+_draw_lock = threading.Lock()
+
 
 STAGE_TXT = {"diagnose": "Read failing cases", "propose": "LLM suggests an edit", "validate": "Edit applies cleanly?",
              "evaluate": "Re-run the evals", "decide": "Keep or reject"}
@@ -144,7 +166,7 @@ with tab_live:
                               "eval_done", "eval_reused", "converged", "stopped", "loop_end", "loop_start"):
                 render(events, live_box)
         try:
-            Loop(on_event=on_event).run(int(iters), subset)
+            Loop(on_event=_thread_safe(on_event)).run(int(iters), subset)
         except Exception as e:
             st.error(f"The loop stopped with an error: {type(e).__name__}: {e}")
         import persist
