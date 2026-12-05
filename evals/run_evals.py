@@ -134,8 +134,12 @@ def evaluate(harness, cases, workers=1, model_factory=None, on_case=None, subset
         return r
 
     started = time.strftime("%Y-%m-%dT%H:%M:%S")
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(one, cases))
+    if workers <= 1:
+        # Same thread as the caller: Streamlit's on_case callbacks can only draw from the script's own thread.
+        results = [one(c) for c in cases]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(one, cases))
 
     n = len(results)
     summary = {

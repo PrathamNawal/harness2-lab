@@ -35,7 +35,7 @@ def stage_bar(current: str | None, done: set):
                 unsafe_allow_html=True)
 
 
-def render(events: list[dict], box):
+def render(events: list[dict], box, where: str = "live"):
     """Draw a loop run (live or replayed) from its events."""
     with box.container():
         start = next((e for e in events if e["type"] == "loop_start"), None)
@@ -104,7 +104,7 @@ def render(events: list[dict], box):
                                            hovertemplate="%{x}: mean score %{y:.3f}<extra></extra>"))
                     fig.update_layout(height=220, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(range=[0, 1.1], title="mean score"),
                                       plot_bgcolor="white")
-                    st.plotly_chart(fig, width="stretch", key=f"bar-{start['run_id']}-{i}-{len(events)}")
+                    st.plotly_chart(fig, width="stretch", key=f"bar-{where}-{start['run_id']}-{i}-{len(events)}")
 
         for e in events:
             if e["type"] == "converged":
@@ -162,7 +162,7 @@ with tab_replay:
         evs = read_run(rid)
         step = st.slider("Step through the run", 1, len(evs), len(evs), help="Drag to replay the loop event by event.")
         st.caption(f"Event {step}/{len(evs)}: `{evs[step - 1]['type']}` at {evs[step - 1]['t']}")
-        render(evs[:step], st.empty())
+        render(evs[:step], st.empty(), where="replay")
 
 with tab_lineage:
     vers = versions()
