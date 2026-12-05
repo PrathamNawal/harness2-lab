@@ -5,5 +5,17 @@
   "created_at": "2026-12-05T14:01:02",
   "change_summary": "Starting harness, written by hand.",
   "diagnosis": "",
-  "scores": {}
+  "scores": {
+    "quick": {
+      "mean_score": 0.333,
+      "cases_passed": 0,
+      "cases": 5,
+      "checks_passed": 4,
+      "checks_total": 12,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "errors": 0,
+      "result_path": "/mount/src/harness2-lab/evals/results/20261205-191258_v000_quick.json"
+    }
+  }
 }
