@@ -2,7 +2,7 @@
 
 A customer support agent that rewrites its own playbook, and a guided app where you can watch it happen.
 
-**▶ Live demo: [8pnnlwftsyrkeorxsdzezm.streamlit.app](https://8pnnlwftsyrkeorxsdzezm.streamlit.app/)** · bring a free Groq key ([get one in a minute](https://console.groq.com/keys)); chatting is open to everyone, running the loop is owner-only.
+**▶ Live demo: [https://kestrel-harness-lab.streamlit.app/](https://kestrel-harness-lab.streamlit.app/)** · bring a free Groq key ([get one in a minute](https://console.groq.com/keys)); chatting is open to everyone, running the loop is owner-only.
 
 ![Architecture](docs/architecture.png)
 
