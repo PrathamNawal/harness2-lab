@@ -2,7 +2,7 @@
 
 A customer support agent that rewrites its own playbook, and a guided app where you can watch it happen.
 
-**▶ Live demo:** `LIVE_DEMO_URL` · bring a free Groq key ([get one in a minute](https://console.groq.com/keys)); chatting is open to everyone, running the loop is owner-only.
+**▶ Live demo: [8pnnlwftsyrkeorxsdzezm.streamlit.app](https://8pnnlwftsyrkeorxsdzezm.streamlit.app/)** · bring a free Groq key ([get one in a minute](https://console.groq.com/keys)); chatting is open to everyone, running the loop is owner-only.
 
 ![Architecture](docs/architecture.png)
 
