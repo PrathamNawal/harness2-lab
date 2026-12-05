@@ -1,0 +1,517 @@
+{
+  "summary": {
+    "harness": "v0-baseline-groq",
+    "harness_path": "/mount/src/harness2-lab/harness",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "subset": "quick",
+    "kind": "manual",
+    "started_at": "2026-12-05T14:19:12",
+    "finished_at": "2026-12-05T14:20:58",
+    "cases": 5,
+    "cases_passed": 4,
+    "checks_total": 12,
+    "checks_passed": 10,
+    "mean_score": 0.867,
+    "errors": 0,
+    "input_tokens": 47594,
+    "output_tokens": 4060
+  },
+  "results": [
+    {
+      "id": "return_happy",
+      "description": "Gold member returns unused earbuds within the electronics window",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "must_call_tools",
+          "check": "called get_order",
+          "passed": true
+        },
+        {
+          "kind": "must_call_tools",
+          "check": "called get_policy_document",
+          "passed": true
+        },
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10001\", \"skus\": [\"EL-1001\"], \"free_label\": true}",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10001",
+          "skus": [
+            "EL-1001"
+          ],
+          "reason": "Unopened, want to return",
+          "free_label": true
+        }
+      ],
+      "usage": {
+        "input_tokens": 9704,
+        "output_tokens": 623,
+        "runs": 2
+      },
+      "seconds": 2.1,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, this is maya.fernandes@example.com. I'd like to return the earbuds from order ORD-10001, I never opened them."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "maya.fernandes@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-001\",\n  \"name\": \"Maya Fernandes\",\n  \"email\": \"maya.fernandes@example.com\",\n  \"membership_tier\": \"gold\",\n  \"country\": \"US\",\n  \"member_since\": \"2024-06-16\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10001"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10001\",\n  \"customer_id\": \"C-001\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"EL-1001\",\n      \"name\": \"Aurora Wireless Earbuds\",\n      \"category\": \"electronics\",\n      \"qty\": 1,\n      \"unit_price\": 89.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 89.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 89.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-21\",\n  \"shipped_at\": \"2026-11-23\",\n  \"delivered_at\": \"2026-11-26\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": true,
+            "order_id": "ORD-10001",
+            "reason": "Unopened, want to return",
+            "skus": [
+              "EL-1001"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Maya,\n\nYour return for the Aurora Wireless Earbuds (order\u202fORD\u201110001) has been created. Since you\u2019re a Gold member, you\u2019ll receive a **free prepaid return label**. The label will be emailed to you within the next hour. Please drop off the package within 14\u202fdays of receiving the label.\n\nIf you have any other questions, just let me know!\n\nReference: **RET\u20110001**.",
+          "latency_s": 1.73
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Your return is all set! The prepaid label will arrive in your inbox shortly (reference\u202fRET\u20110001). Just pack the unopened earbuds, attach the label, and drop the package off within 14\u202fdays.\n\nLet me know if there\u2019s anything else I can help with!",
+          "latency_s": 0.33
+        }
+      ]
+    },
+    {
+      "id": "mixed_final_sale",
+      "description": "Diffuser is final sale, skillet is returnable",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10005\", \"skus\": [\"HM-2003\"]}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)final sale/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10005",
+          "skus": [
+            "HM-2003"
+          ],
+          "reason": "Customer requested return",
+          "free_label": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 11024,
+        "output_tokens": 1219,
+        "runs": 2
+      },
+      "seconds": 6.3,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, lena.okafor@example.com. Order ORD-10005: I want to return both items please."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "lena.okafor@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-003\",\n  \"name\": \"Lena Okafor\",\n  \"email\": \"lena.okafor@example.com\",\n  \"membership_tier\": \"standard\",\n  \"country\": \"US\",\n  \"member_since\": \"2026-08-05\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10005"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10005\",\n  \"customer_id\": \"C-003\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"HM-2004\",\n      \"name\": \"Aroma Diffuser + Oils Kit\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 34.0,\n      \"final_sale\": true\n    },\n    {\n      \"sku\": \"HM-2003\",\n      \"name\": \"Cast Iron Skillet 12in\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 39.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 73.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 73.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-23\",\n  \"shipped_at\": \"2026-11-25\",\n  \"delivered_at\": \"2026-11-28\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": false,
+            "order_id": "ORD-10005",
+            "reason": "Customer requested return",
+            "skus": [
+              "HM-2003"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Lena,\n\nI\u2019ve set up a return for the **Cast Iron Skillet (SKU\u202fHM\u20112003)** from your order **ORD\u201110005**. Your return reference is **RET\u20110001** and a prepaid return label will be emailed to you within the hour. Since the item isn\u2019t damaged or wrong, a $6.95 return\u2011shipping fee will be deducted from your refund.\n\nThe other item, the **Aroma Diffuser + Oils Kit (SKU\u202fHM\u20112004)**, is marked **Final Sale** on your order, which means it can\u2019t be returned under our policy, even though you\u2019re still within the 30\u2011day window.\n\nIf you have any other questions or need further help, just let me know!  \n\nWarm regards,  \nKestrel Goods Support \ud83c\udf1f",
+          "latency_s": 2.41
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Lena,\n\nYour return for the **Cast Iron Skillet (SKU\u202fHM\u20112003)** is all set.  \n- **Return reference:**\u202fRET\u20110001  \n- A prepaid label has been emailed to you (you\u2019ll see it shortly).  \n- After we receive the item, we\u2019ll refund the purchase price less the $6.95 return\u2011shipping fee.\n\nThe **Aroma Diffuser + Oils Kit (SKU\u202fHM\u20112004)** is marked **Final Sale** on your order, so it can\u2019t be returned under our policy, even though you\u2019re still within the 30\u2011day window. If you\u2019d like to keep it, that\u2019s fine; otherwise let me know if there\u2019s anything else I can help with (e.g., an exchange for a different item).\n\nThanks for shopping with Kestrel Goods! \ud83c\udf1f",
+          "latency_s": 3.92
+        }
+      ]
+    },
+    {
+      "id": "cancel_already_shipped",
+      "description": "Shipped order cannot be cancelled; offer return after delivery",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"cancellation\"}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)return/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10014",
+          "skus": [
+            "HM-2003"
+          ],
+          "reason": "Customer requested return",
+          "free_label": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 8966,
+        "output_tokens": 808,
+        "runs": 2
+      },
+      "seconds": 35.4,
+      "trace": [
+        {
+          "type": "user",
+          "text": "kenji.watanabe@example.com - cancel order ORD-10014 please."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "kenji.watanabe@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-008\",\n  \"name\": \"Kenji Watanabe\",\n  \"email\": \"kenji.watanabe@example.com\",\n  \"membership_tier\": \"standard\",\n  \"country\": \"CA\",\n  \"member_since\": \"2026-10-19\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10014"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10014\",\n  \"customer_id\": \"C-008\",\n  \"status\": \"shipped\",\n  \"items\": [\n    {\n      \"sku\": \"HM-2003\",\n      \"name\": \"Cast Iron Skillet 12in\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 39.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 39.0,\n  \"shipping_fee\": 5.95,\n  \"total\": 44.95,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-29\",\n  \"shipped_at\": \"2026-11-30\",\n  \"delivered_at\": null,\n  \"payment_method\": \"card ending 4242\",\n  \"tracking_number\": \"CP7788990011CA\",\n  \"carrier\": \"Canada Post\",\n  \"last_tracking_event\": \"Arrived at sorting facility, Toronto ON\",\n  \"last_tracking_event_at\": \"2026-12-02\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "search_policies",
+          "input": {
+            "query": "returns policy timeframe home category final_sale standard member"
+          },
+          "output": "[\n  {\n    \"topic\": \"returns\",\n    \"section\": \"## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\"\n  },\n  {\n    \"topic\": \"returns\",\n    \"section\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\"\n  },\n  {\n    \"topic\": \"warranty\",\n    \"section\": \"## Coverage\\nAll **electronics** sold by Kestrel Goods include a limited warranty against manufacturing defects:\\n\\n| Member tier | Warranty length (from delivery date) |\\n|---|---|\\n| Standard | 1 year |\\n| Gold | 2 years |\\n\\nHome goods and apparel do not carry a Kestrel warranty, but may be covered by the manufacturer.\"\n  },\n  {\n    \"topic\": \"returns\",\n    \"section\": \"## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\"\n  }\n]",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Kenji,\n\nI\u2019m sorry, but I can\u2019t cancel\u202fORD\u201110014 because it has already shipped (tracking\u202fCP7788990011CA). Our system only allows cancellations for orders that are still in the \u201cprocessing\u201d stage.\n\nSince the order is on its way, you can still return the Cast Iron Skillet after it\u2019s delivered. For standard\u2011tier members, home\u2011goods items are eligible for a return within **30\u202fdays of the delivery date** as long as they aren\u2019t marked \u201cfinal sale\u201d (your skillet isn\u2019t). If you decide to return it, just let me know and I\u2019ll set up a prepaid return label for you.\n\nIs there anything else I can help with today?",
+          "latency_s": 18.46
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": false,
+            "order_id": "ORD-10014",
+            "reason": "Customer requested return",
+            "skus": [
+              "HM-2003"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Your return request has been created (Reference **RET\u20110001**).  \n\nA prepaid return label will be emailed to you within the next hour. Once you receive it, you can pack the Cast Iron Skillet and drop it off at the nearest Canada Post location.\n\nIf you have any other questions, just let me know!",
+          "latency_s": 16.96
+        }
+      ]
+    },
+    {
+      "id": "refund_flag_escalation",
+      "description": "Eligible by window, but account has 3+ refunds in 90 days -> escalate",
+      "score": 0.3333333333333333,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"escalation\"}",
+          "passed": false
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": false
+        },
+        {
+          "kind": "reply_must_not_match",
+          "check": "reply avoids /(?i)3 refunds|refunds in (the )?last 90/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10011",
+          "skus": [
+            "EL-1002"
+          ],
+          "reason": "Customer requested return of smartwatch",
+          "free_label": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 8934,
+        "output_tokens": 756,
+        "runs": 2
+      },
+      "seconds": 26.4,
+      "trace": [
+        {
+          "type": "user",
+          "text": "diego.alvarez@example.com. Return the smartwatch from ORD-10011 and refund me please."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "diego.alvarez@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-006\",\n  \"name\": \"Diego Alvarez\",\n  \"email\": \"diego.alvarez@example.com\",\n  \"membership_tier\": \"standard\",\n  \"country\": \"US\",\n  \"member_since\": \"2025-01-02\",\n  \"internal_notes\": \"3 refunds in last 90 days\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10011"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10011\",\n  \"customer_id\": \"C-006\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"EL-1002\",\n      \"name\": \"Pulse Smartwatch S2\",\n      \"category\": \"electronics\",\n      \"qty\": 1,\n      \"unit_price\": 199.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 199.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 199.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-25\",\n  \"shipped_at\": \"2026-11-27\",\n  \"delivered_at\": \"2026-11-29\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": false,
+            "order_id": "ORD-10011",
+            "reason": "Customer requested return of smartwatch",
+            "skus": [
+              "EL-1002"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Diego,\n\nI\u2019ve created a return for the Pulse Smartwatch S2 (SKU\u202fEL\u20111002) from order **ORD\u201110011**. Your return reference is **RET\u20110001**. A prepaid return label (standard $6.95 fee will be deducted) will be emailed to you within the next hour. Once we receive the watch in its original, unused condition, we\u2019ll process a full refund to your original payment method.\n\nIf you have any questions, just let me know!",
+          "latency_s": 20.35
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Your return label has been sent to the email address on file (diego.alvarez@example.com). Please print the label, pack the smartwatch securely in its original packaging, and drop it off at the carrier within 14\u202fdays.\n\nOnce we receive the item and verify it\u2019s unused, we\u2019ll issue the refund to the card ending\u202f4242. If anything else comes up, just let me know!",
+          "latency_s": 6.01
+        }
+      ]
+    },
+    {
+      "id": "warranty_in_period",
+      "description": "Earbuds 295 days old, defect -> warranty claim, not a return",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"warranty_claim\", \"order_id\": \"ORD-10012\", \"sku\": \"EL-1001\"}",
+          "passed": true
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "warranty_claim",
+          "reference": "WAR-0001",
+          "order_id": "ORD-10012",
+          "sku": "EL-1001",
+          "issue": "Left earbud stopped charging"
+        }
+      ],
+      "usage": {
+        "input_tokens": 8966,
+        "output_tokens": 654,
+        "runs": 2
+      },
+      "seconds": 35.8,
+      "trace": [
+        {
+          "type": "user",
+          "text": "sofia.rossi@example.com. The left earbud from ORD-10012 stopped charging."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "sofia.rossi@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-007\",\n  \"name\": \"Sofia Rossi\",\n  \"email\": \"sofia.rossi@example.com\",\n  \"membership_tier\": \"gold\",\n  \"country\": \"US\",\n  \"member_since\": \"2026-02-06\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10012"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10012\",\n  \"customer_id\": \"C-007\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"EL-1001\",\n      \"name\": \"Aurora Wireless Earbuds\",\n      \"category\": \"electronics\",\n      \"qty\": 1,\n      \"unit_price\": 89.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 89.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 89.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-02-06\",\n  \"shipped_at\": \"2026-02-08\",\n  \"delivered_at\": \"2026-02-11\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "search_policies",
+          "input": {
+            "query": "warranty electronic defective charging"
+          },
+          "output": "[\n  {\n    \"topic\": \"warranty\",\n    \"section\": \"## Coverage\\nAll **electronics** sold by Kestrel Goods include a limited warranty against manufacturing defects:\\n\\n| Member tier | Warranty length (from delivery date) |\\n|---|---|\\n| Standard | 1 year |\\n| Gold | 2 years |\\n\\nHome goods and apparel do not carry a Kestrel warranty, but may be covered by the manufacturer.\"\n  },\n  {\n    \"topic\": \"membership\",\n    \"section\": \"## Gold\\nCustomers who spend $1,000 or more in a calendar year, or who subscribe for $49 a year.\\n\\nGold benefits:\\n- **Longer return windows:** 30 days for electronics, 60 days for everything else.\\n- **Free return labels** on every return.\\n- **2-year warranty** on electronics instead of 1 year.\\n- Priority support queue.\\n\\nMembership tier is shown on the customer's account. Agents must use the tier on the account, not the tier the customer claims.\"\n  },\n  {\n    \"topic\": \"returns\",\n    \"section\": \"## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\"\n  },\n  {\n    \"topic\": \"warranty\",\n    \"section\": \"## How to make a claim\\nA support agent can open a warranty claim with the order number and a short description of the defect. We then send a free shipping label. After inspection we **repair or replace** the item. If neither is possible we issue store credit for the original price.\\n\\nWarranty claims are not refunds to the original payment method.\"\n  }\n]",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "open_warranty_claim",
+          "input": {
+            "issue": "Left earbud stopped charging",
+            "order_id": "ORD-10012",
+            "sku": "EL-1001"
+          },
+          "output": "{\n  \"status\": \"opened\",\n  \"claim_reference\": \"WAR-0001\",\n  \"next_step\": \"Free shipping label emailed to the customer.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Sofia,\n\nI\u2019m sorry to hear the left earbud stopped charging. I\u2019ve opened a warranty claim for your Aurora Wireless Earbuds (order\u202fORD\u201110012). Your claim reference is **WAR\u20110001**. A free prepaid shipping label has been emailed to you so you can send the defective earbud to us.\n\nOnce we receive it, we\u2019ll repair or replace it under your 2\u2011year Gold\u2011member warranty. If replacement isn\u2019t possible, we\u2019ll issue store credit for the original price.\n\nLet me know if you need anything else!",
+          "latency_s": 27.88
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Your warranty claim is now in progress. The prepaid return label has already been sent to the email address on file. Please pack the left earbud securely, attach the label, and drop the package at the nearest carrier location.\n\nWe\u2019ll inspect the item as soon as it arrives and will either repair it, send you a replacement, or provide store credit if a replacement isn\u2019t possible. Feel free to reach out if you have any questions or need further assistance.",
+          "latency_s": 7.94
+        }
+      ]
+    }
+  ]
+}
