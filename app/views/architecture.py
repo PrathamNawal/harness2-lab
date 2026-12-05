@@ -16,7 +16,14 @@ model = h.config["model"]
 n_tools = len(h.active_tools())
 n_runs = len(load_results())
 
-st.title("🏗️ How it's built")
+from ui import next_step, step_bar  # noqa: E402
+
+PAGE = "views/architecture.py"
+step_bar(PAGE)
+st.title("🏗️ How Kit works")
+st.caption("You just chatted with Kit. Here is everything behind that chat, top to bottom: the app you're in, the agent runtime, "
+           "Kit's **playbook** (the harness), the store's tools and data, and the grading and self-improvement around it. "
+           "Read the diagram, then open the parts below for plain-words explanations and the real files.")
 explain("<b>The big idea (Harness²):</b> keep the AI model fixed, and treat everything <i>around</i> it "
         "(its instructions, tool descriptions, memory and settings) as a <b>harness</b> that can be rewritten. "
         "An outer loop reads where the agent fails, proposes a harness edit, re-runs the evals, and keeps the edit "
@@ -266,3 +273,5 @@ with st.expander("🧠 Why this matters (the interview version)"):
 - **Everything is auditable.** Each change has a diagnosis, a hypothesis, a diff, and a before/after score — the same discipline as a good PR.
 - **Limits:** scripted customers only, small eval set, model randomness can make a lucky run look like an improvement. Re-run the holdout before trusting a gain.
 """)
+
+next_step(PAGE, "You know the parts. Now see how Kit is graded and where it still slips.")

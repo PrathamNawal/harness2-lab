@@ -5,7 +5,10 @@
     streamlit run app/streamlit_app.py
 """
 
+import importlib
+import os
 import sys
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -14,7 +17,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import persist  # noqa: E402
 from common import groq_key_sidebar  # noqa: E402
 
-st.set_page_config(page_title="Harness² Lab", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="Kestrel Goods · Harness² Lab", page_icon="🪶", layout="wide")
+
+# Streamlit re-runs page files on every interaction but keeps imported modules from outside app/
+# (agent/, evals/, loop/) in memory. After a git push to the hosted app, reload the ones whose file
+# changed, in dependency order, so new code takes effect without a manual reboot.
+PROJECT_MODULES = ["agent.harness", "agent.backend", "agent.agent", "evals.run_evals",
+                   "loop.versions", "loop.proposer", "loop.outer_loop"]
+
+
+@st.cache_resource
+def _loaded_at() -> dict:
+    return {"_start": time.time()}
+
+
+def reload_changed_modules():
+    seen = _loaded_at()
+    for name in PROJECT_MODULES:
+        mod = sys.modules.get(name)
+        f = getattr(mod, "__file__", None)
+        if not f or not os.path.exists(f):
+            continue
+        if os.path.getmtime(f) > seen.get(name, seen["_start"]):
+            importlib.reload(mod)
+            seen[name] = time.time()
+
+
+reload_changed_modules()
+
+# Older versions of this app put a visitor's Groq key in os.environ, which every session on a hosted
+# server shares. Keys now live only in each visitor's session, so clear any leftover from the process.
+os.environ.pop("GROQ_API_KEY", None)
 
 
 @st.cache_resource(show_spinner="Loading the lab's history from GitHub…")
@@ -30,12 +63,15 @@ restored = restore_history()
 
 views = Path(__file__).resolve().parent / "views"
 nav = st.navigation({
-    "Harness² Lab": [
-        st.Page(views / "architecture.py", title="1 · How it's built", icon="🏗️", default=True),
-        st.Page(views / "chat.py", title="2 · Talk to the agent", icon="💬"),
-        st.Page(views / "self_improve.py", title="3 · Watch it improve itself", icon="🔁"),
-        st.Page(views / "evals.py", title="4 · Understand the evals", icon="📊"),
-    ]
+    "Start here": [
+        st.Page(views / "home.py", title="Welcome to Kestrel Goods", icon="🏠", default=True),
+    ],
+    "Guided tour": [
+        st.Page(views / "chat.py", title="1 · Help Center (chat with Kit)", icon="💬"),
+        st.Page(views / "architecture.py", title="2 · How Kit works", icon="🏗️"),
+        st.Page(views / "evals.py", title="3 · Kit's report card", icon="📊"),
+        st.Page(views / "self_improve.py", title="4 · Watch Kit improve itself", icon="🔁"),
+    ],
 })
-groq_key_sidebar()
 nav.run()
+groq_key_sidebar()   # after the page, so tour progress counts the page you're on

@@ -9,11 +9,15 @@ from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ct
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import can_write, BAD, BLUE, GOOD, MUTED, ORANGE, SUBSETS, diff_html, explain, has_key, versions
+from common import agent_model_factory, proposer_llm, can_write, BAD, BLUE, GOOD, MUTED, ORANGE, SUBSETS, diff_html, explain, has_key, versions
 from loop import versions as V
 from loop.outer_loop import STAGES, Loop, list_runs, read_run
 
-st.title("🔁 Watch it improve itself")
+from ui import next_step, step_bar  # noqa: E402
+
+PAGE = "views/self_improve.py"
+step_bar(PAGE)
+st.title("🔁 Watch Kit improve itself")
 explain("This is the Harness² loop. Each <b>iteration</b> it reads the failing eval cases, asks a second LLM "
         "(the <b>proposer</b>) to diagnose the root cause and edit the harness, re-runs the evals on that "
         "<b>candidate</b>, and keeps it only if the score goes up. Watch the five stages light up, the diff of the "
@@ -138,6 +142,17 @@ def render(events: list[dict], box, where: str = "live"):
             st.success(f"Loop finished. Live harness is now **{end['live']}**.")
 
 
+with st.expander("👀 What you'll see (read this first)", expanded=True):
+    st.markdown("""
+- **One iteration = one attempt at a better playbook.** It goes through 5 stages, shown as a bar that lights up.
+- **Diagnose:** the coach reads the report-card situations Kit failed.
+- **Propose:** it explains the root cause and suggests 1–3 small edits to Kit's playbook.
+- **Validate → Evaluate:** the edits are applied to a copy, and Kit is re-graded on the same situations, live.
+- **Decide:** ✓ kept if the score went up (it becomes the live playbook), ✗ rejected if not (kept in history).
+
+**Not the owner?** You can't start a run here (it changes the shared playbook), but **⏪ Replay** shows every past run step by step, and **🌳 Version lineage** shows every playbook version and its diff.
+""")
+
 tab_live, tab_replay, tab_lineage = st.tabs(["▶️ Run the loop live", "⏪ Replay a past run", "🌳 Version lineage"])
 
 with tab_live:
@@ -166,7 +181,7 @@ with tab_live:
                               "eval_done", "eval_reused", "converged", "stopped", "loop_end", "loop_start"):
                 render(events, live_box)
         try:
-            Loop(on_event=_thread_safe(on_event)).run(int(iters), subset)
+            Loop(on_event=_thread_safe(on_event), model_factory=agent_model_factory(), llm=proposer_llm()).run(int(iters), subset)
         except Exception as e:
             st.error(f"The loop stopped with an error: {type(e).__name__}: {e}")
         import persist
@@ -233,3 +248,5 @@ with tab_lineage:
         m = next(m for m in vers if m["id"] == vb)
         if m.get("diagnosis"):
             st.markdown(f"**Why {vb} was proposed:** {m['diagnosis']}")
+
+next_step(PAGE)

@@ -10,13 +10,17 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import (can_write, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
+from common import (agent_model_factory, can_write, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
                     has_key, load_cases, load_results)
 from agent.harness import load_harness
 from evals.run_evals import DailyLimitReached, evaluate
 from evals.run_evals import load_cases as eval_cases
 
-st.title("📊 Understand the evals")
+from ui import next_step, step_bar  # noqa: E402
+
+PAGE = "views/evals.py"
+step_bar(PAGE)
+st.title("📊 Kit's report card (the evals)")
 explain("An <b>eval case</b> is a scripted customer conversation plus <b>checks</b> on what the agent did. "
         "A case's score is the share of its checks that passed; a run's score is the mean over its cases. "
         "This score is the only signal the self-improvement loop optimises, so how it's defined decides what 'better' means.")
@@ -42,7 +46,28 @@ _draw_lock = threading.Lock()
 
 cases = load_cases()
 runs = load_results()
-tab_def, tab_charts, tab_run, tab_detail = st.tabs(["📐 How cases are defined", "📈 Scores over time", "▶️ Run evals", "🔍 Inspect a run"])
+# ---------------------------------------------------------------- report card summary
+st.markdown("#### 📋 Latest grades")
+if runs:
+    latest = {}
+    for r in runs:
+        latest[r["summary"]["subset"]] = r
+    cols = st.columns(max(1, min(3, len(latest))))
+    for col, (sub_name, r) in zip(cols, list(latest.items())[-3:]):
+        s_ = r["summary"]
+        col.metric(f"{sub_name} set · playbook {s_['harness']}", f"{s_['cases_passed']}/{s_['cases']} passed",
+                   f"mean score {s_['mean_score']:.2f}", delta_color="off")
+        fails = [x for x in r["results"] if not x["all_passed"]]
+        for x in fails[:4]:
+            col.markdown(f"❌ **{x['id']}** — {x['description']}")
+        if not fails:
+            col.markdown("✅ Every situation passed.")
+    st.caption("Each ❌ is a situation Kit gets wrong. Those are exactly what the self-improvement loop (Step 4) tries to fix. "
+               "Open *Inspect a run* to read the conversation and see which check failed.")
+else:
+    st.info("No grades yet. Use **Run the report card** below (owner) to grade Kit, or start the self-improvement loop in Step 4.")
+
+tab_def, tab_charts, tab_run, tab_detail = st.tabs(["📐 How grading works", "📈 Scores over time", "▶️ Run the report card", "🔍 Inspect a run"])
 
 # ---------------------------------------------------------------- definitions
 with tab_def:
@@ -177,7 +202,7 @@ with tab_run:
         st.warning("Add your Groq key in the sidebar to run evals.")
     if not can_write():
         st.info("🔒 On this hosted copy, only the owner can run this (it changes the shared history). Enter the owner passcode in the sidebar, or replay past runs and charts freely.")
-    if st.button("Run evals", type="primary", disabled=not (has_key() and can_write())):
+    if st.button("▶️ Run the report card", type="primary", disabled=not (has_key() and can_write())):
         h = load_harness(ch[label])
         bar = st.progress(0.0, text="Starting…")
         log = st.container()
@@ -190,7 +215,7 @@ with tab_run:
                          + ("".join(f"  \n  ✗ {c['check']}" for c in r["checks"] if not c["passed"]))
                          + (f"  \n  ⚠️ {r['error'][:200]}" if r["error"] else ""))
         try:
-            out = evaluate(h, todo, on_case=_thread_safe(on_case), subset=sub, kind="manual")
+            out = evaluate(h, todo, on_case=_thread_safe(on_case), subset=sub, kind="manual", model_factory=agent_model_factory())
             s = out["summary"]
             st.success(f"{h.name}: {s['cases_passed']}/{s['cases']} passed · mean score {s['mean_score']:.3f} · "
                        f"{s['input_tokens'] + s['output_tokens']:,} tokens. Saved to evals/results/.")
@@ -232,3 +257,5 @@ with tab_detail:
                     st.code(json.dumps(x["actions"], indent=1) if x["actions"] else "none", language="json")
                     if x.get("error"):
                         st.error(x["error"])
+
+next_step(PAGE, "Watch the loop read these failures and rewrite Kit's playbook to fix them.")

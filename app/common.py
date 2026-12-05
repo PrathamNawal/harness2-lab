@@ -33,32 +33,33 @@ CHECK_WORDS = {
 
 
 def groq_key_sidebar():
-    """Sidebar box for the Groq key. Kept in this browser session only, never written to disk."""
+    """Sidebar 'Setup' checklist: the Groq key (anyone) and the owner passcode (owner only)."""
     with st.sidebar:
-        st.markdown("### 🔑 Groq API key")
-        default = st.session_state.get("groq_key") or os.environ.get("GROQ_API_KEY", "")
-        key = st.text_input("Free key from console.groq.com/keys", value=default, type="password",
-                            label_visibility="collapsed", placeholder="gsk_…")
-        if key:
-            st.session_state["groq_key"] = key
-            os.environ["GROQ_API_KEY"] = key
-            st.caption("✓ Key set for this session (not saved to disk).")
+        st.markdown("### 🧰 Setup")
+        st.markdown(("✅" if has_key() else "1️⃣") + " **Groq API key** — free, lets Kit think")
+        st.text_input("Groq API key", type="password", key="groq_key_input",
+                      label_visibility="collapsed", placeholder="paste gsk_… and press Enter")
+        if has_key():
+            st.caption("✓ Used only in this browser tab, for your own chats and runs. Never saved or shared.")
         else:
-            st.caption("Needed for Chat, the self-improvement loop and running evals. "
-                       "Architecture, history and charts work without it.")
+            st.caption("Needed to chat with Kit. Get one free in a minute at "
+                       "[console.groq.com/keys](https://console.groq.com/keys) (sign in, *Create API Key*, copy). "
+                       "Without it you can still browse every page, replays and charts.")
         if owner_passcode():
-            st.markdown("### 🔒 Owner passcode")
-            st.text_input("Needed to run the loop or evals here", type="password", key="passcode",
-                          label_visibility="collapsed", placeholder="only the owner needs this")
+            st.markdown(("✅" if can_write() and entered_passcode() else "🔒") + " **Owner passcode** — owner only")
+            st.text_input("Owner passcode", type="password", key="passcode",
+                          label_visibility="collapsed", placeholder="only the lab's owner needs this")
             if can_write():
-                st.caption("✓ Owner mode: you can run the loop and evals.")
+                st.caption("✓ Owner mode: you can run the report card and the self-improvement loop.")
             elif entered_passcode():
                 st.caption("✗ That passcode doesn't match LAB_PASSCODE in the app's secrets.")
             else:
-                st.caption("Anyone can chat. Running the loop or evals needs the passcode. Press Enter after typing it.")
+                st.caption("Visitors skip this. It only guards the buttons that change Kit's shared playbook.")
         st.divider()
-        live = V.live_version() if V.HISTORY.exists() else "v000 (not snapshotted yet)"
-        st.caption(f"Live harness: **{live}**  \nModel: `{load_harness().config['model']}`")
+        seen = st.session_state.get("visited", set())
+        st.caption(f"Tour progress: **{len(seen)}/4** steps visited")
+        live = V.live_version() if V.HISTORY.exists() else "v000"
+        st.caption(f"Kit's playbook version: **{live}**  \nModel: `{load_harness().config['model']}`")
         import persist
         st.caption(persist.describe())
 
@@ -90,8 +91,30 @@ def can_write() -> bool:
     return not code or entered_passcode() == code
 
 
+def groq_key() -> str:
+    """This visitor's own key. Kept per browser session, never in os.environ: on a hosted app the
+    process environment is shared by every visitor, so a key put there would be used by all of them."""
+    return str(st.session_state.get("groq_key_input") or "").strip()
+
+
 def has_key() -> bool:
-    return bool(os.environ.get("GROQ_API_KEY"))
+    return bool(groq_key())
+
+
+def agent_model_factory():
+    """harness -> Kit's model, on this visitor's key. The key is read now, on the script thread,
+    so the factory also works if eval code calls it from a worker thread."""
+    from agent.agent import build_model
+    key = groq_key()
+    return lambda harness: build_model(harness, api_key=key)
+
+
+def proposer_llm():
+    """The loop's proposer call, on this visitor's key."""
+    from groq import Groq
+    from loop.proposer import call_llm
+    client = Groq(api_key=groq_key(), max_retries=8)
+    return lambda system, user: call_llm(system, user, client=client)
 
 
 def load_cases() -> list[dict]:

@@ -93,7 +93,8 @@ support-agent/
 │   ├── streamlit_app.py   entry point, navigation, Groq key box
 │   ├── common.py          shared helpers (paths, data loading, diff rendering, colours, owner passcode)
 │   ├── persist.py         saves/restores history to the lab-history branch on GitHub (for hosted copies)
-│   └── views/             architecture.py · chat.py · self_improve.py · evals.py
+│   ├── ui.py              guided-tour pieces: store header, step bar, Next buttons, store data, suggested questions
+│   └── views/             home.py · chat.py · architecture.py · evals.py · self_improve.py
 ├── scripts/
 │   ├── generate_data.py   rebuilds data/*.json (policies are hand-written)
 │   └── share.sh           runs the agent server + a free Cloudflare Tunnel (public URL from your Mac)
@@ -202,12 +203,22 @@ A case's score is the share of its checks that passed. The run summary reports c
 
 ## The Harness² Lab (Streamlit app)
 
-`streamlit run app/streamlit_app.py`, then paste the Groq key in the sidebar (kept in the browser session, never written to disk; `GROQ_API_KEY` in the environment also works). Sections:
+`streamlit run app/streamlit_app.py`, then paste a Groq key in the sidebar **Setup** box. The app is a self-serve guided tour for a first-time visitor (redesigned 2026-12-05 at Pratham's request, "act as senior PM, make it self-serve end to end"):
 
-1. **How it's built** — an architecture diagram in the style of Pratham's reference (layered boxes, numbered flow, capability sidebar), filled with live values (live version, tool count, saved runs), then plain-words explainers with the real harness files.
-2. **Talk to the agent** — chat with any harness version (live or any from history). Each reply opens to show its tool calls (input and output); the side panel shows the action log, tokens and the exact system prompt.
-3. **Watch it improve itself** — start the loop and watch the 5 stages light up, the proposer's diagnosis and hypothesis, the harness diff, each eval case as it finishes, and the keep/reject decision with a before/after bar. *Replay* steps through any past run event by event (no tokens, good for demos). *Version lineage* charts every version's score and diffs any two versions.
-4. **Understand the evals** — the 5 check types in plain words, every case with its turns and checks, charts (score per run labelled by version, best score per version, case × run pass heatmap, tokens per run), a button to run any version on quick / holdout / all, and a transcript inspector.
+- **Vocabulary used everywhere:** Kestrel Goods (the store), **Kit** (the agent), **playbook** (the harness), **report card** (the evals), **coach** (the proposer).
+- **🏠 Welcome** (default page): storefront header and product catalog, who Kit is and what it can do, Harness² in 3 steps, a "Before you start" box (free Groq key in 1 minute; passcode is owner-only), and a 4-step tour with links.
+- **Every tour page** has a "you are here" step bar, a "how to use this page" line, and a **Next →** / Back link at the bottom. The sidebar shows Setup (key ✓, passcode ✓) and tour progress.
+
+Tour order (store first, internals after; the report card comes before the loop so you see what's broken before watching it get fixed):
+
+1. **Help Center** — pick a customer (Gold/Standard badge), see their orders as cards (status, dates, final-sale badges), click a suggested question (the first is the report card's tested opening line for that order), quick replies, *What Kit did* under each reply, the store's action record, Kit's exact playbook, and a spoiler of what policy says should happen. Advanced: chat with any playbook version.
+2. **How Kit works** — the architecture diagram in the style of Pratham's reference, then plain-words explainers with the real files.
+3. **Kit's report card** — leads with the latest grades per set and each failing situation in plain words; then how grading works, score charts (per run, per version, case × run heatmap, tokens), *Run the report card* (owner), and a transcript inspector.
+4. **Watch Kit improve itself** — "what you'll see" first; then live run (owner), *Replay* any past run step by step, and *Version lineage* with diffs.
+
+**Groq keys are per visitor.** The key lives only in the visitor's Streamlit session and is passed to the model explicitly (`agent_model_factory()`, `proposer_llm()` in `common.py`). It is never put in `os.environ`, which every session on a hosted server shares (an earlier version did this; the app now clears any leftover on each run).
+
+**Code reloads without a reboot.** Streamlit only re-imports changed modules inside `app/`. `streamlit_app.py` reloads `agent/`, `evals/` and `loop/` modules whose files changed since the server started, so a git push takes effect on the hosted app.
 
 ### Hosting (Streamlit Community Cloud, free; Pratham's call 2026-12-05)
 
@@ -245,7 +256,7 @@ A case's score is the share of its checks that passed. The run summary reports c
 - [x] v0: mock data, mock tools, agent loop, swappable harness, 17 eval cases, offline tests
 - [x] Agent loop moved to Agno, with AgentOS web UI
 - [x] Free public URL via Cloudflare Tunnel (`scripts/share.sh`); Containers deploy parked in `deploy/`
-- [ ] Run the first baseline eval with an API key and record the score here
+- [x] First baseline eval on Groq (2026-12-05, hosted app): quick set 4/5, mean 0.867; only `refund_flag_escalation` fails
 - [x] Build the outer loop: read failing traces → propose a harness edit → re-run evals → keep if better (`loop/`)
 - [x] Streamlit Harness² Lab with 4 sections (`app/`)
 - [ ] First live loop run on Groq; check the gain on the holdout set
@@ -259,3 +270,5 @@ A case's score is the share of its checks that passed. The run summary reports c
 - **2026-12-05**: Switched the model to Groq (`openai/gpt-oss-120b`, key from `GROQ_API_KEY`) to stay free. Provider is now a config setting; Claude still works with `"provider": "anthropic"`. Offline tests pass (10/10). No live Groq run yet (no key in the build environment).
 - **2026-12-05**: Built the Harness² outer loop (`loop/`) and the Streamlit Harness² Lab (`app/`). Added eval subsets (quick, holdout), `evaluate()` API, Groq 429 retries. Offline tests pass (14/14), including loop keep/reject/invalid paths with scripted models; all 4 app pages render without errors (checked with Streamlit AppTest and screenshots against a scripted demo run). No live Groq run yet (no key in the build environment).
 - **2026-12-05**: Prepared hosting on Streamlit Community Cloud: GitHub history sync (`app/persist.py`, tested against a fake GitHub API), owner passcode, README. Tests pass (16/16).
+- **2026-12-05**: Fixed on the hosted app: passcode compare (TOML numbers), Run evals NoSessionContext (callbacks from worker threads; stale module). First live Groq baseline: quick 4/5, mean 0.867.
+- **2026-12-05**: Self-serve redesign: Welcome page with storefront, guided 4-step tour (Help Center → How Kit works → Report card → Self-improvement) with step bar and Next buttons, customer/order picker with suggested questions, report-card summary, per-visitor Groq keys (no more shared os.environ), auto-reload of changed project modules. Tests 16/16; every page checked with AppTest and screenshots.
