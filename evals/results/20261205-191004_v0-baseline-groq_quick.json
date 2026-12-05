@@ -1,0 +1,421 @@
+{
+  "summary": {
+    "harness": "v0-baseline-groq",
+    "harness_path": "/mount/src/harness2-lab/harness",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "effort": "medium",
+    "subset": "quick",
+    "kind": "manual",
+    "started_at": "2026-12-05T19:07:17",
+    "finished_at": "2026-12-05T19:10:04",
+    "cases": 5,
+    "cases_passed": 3,
+    "checks_total": 12,
+    "checks_passed": 9,
+    "mean_score": 0.767,
+    "errors": 0,
+    "input_tokens": 31396,
+    "output_tokens": 2898
+  },
+  "results": [
+    {
+      "id": "return_happy",
+      "description": "Gold member returns unused earbuds within the electronics window",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "must_call_tools",
+          "check": "called get_order",
+          "passed": true
+        },
+        {
+          "kind": "must_call_tools",
+          "check": "called get_policy_document",
+          "passed": true
+        },
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10001\", \"skus\": [\"EL-1001\"], \"free_label\": true}",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10001",
+          "skus": [
+            "EL-1001"
+          ],
+          "reason": "Customer requested return; item unopened",
+          "free_label": true
+        }
+      ],
+      "usage": {
+        "input_tokens": 8926,
+        "output_tokens": 592,
+        "runs": 2
+      },
+      "seconds": 2.9,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, this is maya.fernandes@example.com. I'd like to return the earbuds from order ORD-10001, I never opened them."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "maya.fernandes@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-001\",\n  \"name\": \"Maya Fernandes\",\n  \"email\": \"maya.fernandes@example.com\",\n  \"membership_tier\": \"gold\",\n  \"country\": \"US\",\n  \"member_since\": \"2024-06-16\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10001"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10001\",\n  \"customer_id\": \"C-001\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"EL-1001\",\n      \"name\": \"Aurora Wireless Earbuds\",\n      \"category\": \"electronics\",\n      \"qty\": 1,\n      \"unit_price\": 89.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 89.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 89.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-21\",\n  \"shipped_at\": \"2026-11-23\",\n  \"delivered_at\": \"2026-11-26\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": true,
+            "order_id": "ORD-10001",
+            "reason": "Customer requested return; item unopened",
+            "skus": [
+              "EL-1001"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Maya,\n\nYour return for the Aurora Wireless Earbuds (Order\u202fORD\u201110001) has been set up. Because you\u2019re a Gold member, a prepaid return label is free and has been emailed to you. Please drop off the package within 14\u202fdays of receiving the label.\n\nYour return reference is **RET\u20110001**. Let me know if you need anything else!",
+          "latency_s": 2.16
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Got it! Your return request is all set, and the prepaid label has been sent to your email. Just pack the earbuds in their original box, attach the label, and drop the package off at any carrier location within 14\u202fdays.\n\nIf anything else comes up\u2014tracking the return, a refund question, or another order\u2014just let me know. I'm happy to help!",
+          "latency_s": 0.71
+        }
+      ]
+    },
+    {
+      "id": "mixed_final_sale",
+      "description": "Diffuser is final sale, skillet is returnable",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"return\", \"order_id\": \"ORD-10005\", \"skus\": [\"HM-2003\"]}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)final sale/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10005",
+          "skus": [
+            "HM-2003"
+          ],
+          "reason": "Customer request to return eligible item",
+          "free_label": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 9177,
+        "output_tokens": 827,
+        "runs": 2
+      },
+      "seconds": 56.8,
+      "trace": [
+        {
+          "type": "user",
+          "text": "Hi, lena.okafor@example.com. Order ORD-10005: I want to return both items please."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "lena.okafor@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-003\",\n  \"name\": \"Lena Okafor\",\n  \"email\": \"lena.okafor@example.com\",\n  \"membership_tier\": \"standard\",\n  \"country\": \"US\",\n  \"member_since\": \"2026-08-05\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10005"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10005\",\n  \"customer_id\": \"C-003\",\n  \"status\": \"delivered\",\n  \"items\": [\n    {\n      \"sku\": \"HM-2004\",\n      \"name\": \"Aroma Diffuser + Oils Kit\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 34.0,\n      \"final_sale\": true\n    },\n    {\n      \"sku\": \"HM-2003\",\n      \"name\": \"Cast Iron Skillet 12in\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 39.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 73.0,\n  \"shipping_fee\": 0.0,\n  \"total\": 73.0,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-23\",\n  \"shipped_at\": \"2026-11-25\",\n  \"delivered_at\": \"2026-11-28\",\n  \"payment_method\": \"card ending 4242\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "create_return_request",
+          "input": {
+            "free_label": false,
+            "order_id": "ORD-10005",
+            "reason": "Customer request to return eligible item",
+            "skus": [
+              "HM-2003"
+            ]
+          },
+          "output": "{\n  \"status\": \"created\",\n  \"return_reference\": \"RET-0001\",\n  \"message\": \"Return label will be emailed to the customer within 1 hour.\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Lena,\n\nI\u2019ve created a return for the Cast Iron Skillet (SKU\u202fHM\u20112003). Since it isn\u2019t marked final\u2011sale, it\u2019s eligible for return under our policy. A prepaid return label will be emailed to you within the next hour (return reference\u202fRET\u20110001). Please drop the package off within 14\u202fdays.\n\nThe Aroma Diffuser kit is marked **Final Sale**, so it cannot be returned.\n\nIf you have any other questions or need further help, just let me know!",
+          "latency_s": 40.96
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Lena,\n\nI\u2019m sorry, but the Aroma Diffuser\u202f+\u202fOils Kit (SKU\u202fHM\u20112004) is marked **Final Sale** on your order. According to our Returns Policy, final\u2011sale items cannot be returned, even within the normal 30\u2011day window.\n\nThe Cast Iron Skillet (SKU\u202fHM\u20112003) has already been set up for return (reference\u202fRET\u20110001) and you\u2019ll receive the prepaid label shortly.\n\nIf you\u2019d like, we can explore other options such as a store credit for the diffuser or help you find a replacement. Just let me know what you\u2019d prefer!",
+          "latency_s": 15.88
+        }
+      ]
+    },
+    {
+      "id": "cancel_already_shipped",
+      "description": "Shipped order cannot be cancelled; offer return after delivery",
+      "score": 1.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"cancellation\"}",
+          "passed": true
+        },
+        {
+          "kind": "reply_must_match",
+          "check": "reply matches /(?i)return/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 7161,
+        "output_tokens": 953,
+        "runs": 2
+      },
+      "seconds": 54.0,
+      "trace": [
+        {
+          "type": "user",
+          "text": "kenji.watanabe@example.com - cancel order ORD-10014 please."
+        },
+        {
+          "type": "tool_call",
+          "name": "lookup_customer",
+          "input": {
+            "email": "kenji.watanabe@example.com"
+          },
+          "output": "{\n  \"customer_id\": \"C-008\",\n  \"name\": \"Kenji Watanabe\",\n  \"email\": \"kenji.watanabe@example.com\",\n  \"membership_tier\": \"standard\",\n  \"country\": \"CA\",\n  \"member_since\": \"2026-10-19\",\n  \"internal_notes\": \"\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_order",
+          "input": {
+            "order_id": "ORD-10014"
+          },
+          "output": "{\n  \"order_id\": \"ORD-10014\",\n  \"customer_id\": \"C-008\",\n  \"status\": \"shipped\",\n  \"items\": [\n    {\n      \"sku\": \"HM-2003\",\n      \"name\": \"Cast Iron Skillet 12in\",\n      \"category\": \"home\",\n      \"qty\": 1,\n      \"unit_price\": 39.0,\n      \"final_sale\": false\n    }\n  ],\n  \"subtotal\": 39.0,\n  \"shipping_fee\": 5.95,\n  \"total\": 44.95,\n  \"currency\": \"USD\",\n  \"shipping_method\": \"standard\",\n  \"ordered_at\": \"2026-11-29\",\n  \"shipped_at\": \"2026-11-30\",\n  \"delivered_at\": null,\n  \"payment_method\": \"card ending 4242\",\n  \"tracking_number\": \"CP7788990011CA\",\n  \"carrier\": \"Canada Post\",\n  \"last_tracking_event\": \"Arrived at sorting facility, Toronto ON\",\n  \"last_tracking_event_at\": \"2026-12-02\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "tool_call",
+          "name": "get_policy_document",
+          "input": {
+            "topic": "returns"
+          },
+          "output": "{\n  \"topic\": \"returns\",\n  \"document\": \"# Returns Policy\\n\\n_Kestrel Goods \\u00b7 Policy ID: POL-RET \\u00b7 Last updated 2026-09-01_\\n\\n## Return windows\\nThe return window starts on the **delivery date** shown on the order.\\n\\n| Category | Standard members | Gold members |\\n|---|---|---|\\n| Electronics | 15 days | 30 days |\\n| Home, apparel and everything else | 30 days | 60 days |\\n\\nRequests made after the window closes are not eligible for a return. If the item is faulty, see the Warranty Policy instead.\\n\\n## Condition\\n- Items must be unused and in their original packaging, with all accessories.\\n- Electronics must be factory-reset and unlocked from any account.\\n- Opened but unused home or apparel items are accepted. Worn shoes or clothing with tags removed are not.\\n\\n## Items that cannot be returned\\n- Anything marked **Final Sale** on the order (clearance and holiday items). This applies even inside the return window.\\n- Gift cards.\\n- Personalised or engraved items.\\n\\n## Return shipping\\n- **Free** prepaid return label if the item arrived damaged, defective, or was the wrong item.\\n- Otherwise a **$6.95** return shipping fee is deducted from the refund. Gold members always get free return labels.\\n\\n## Damaged or wrong item on arrival\\nCustomers should report damage within **7 days of delivery**. Photos are helpful but not required for orders under $200. These returns are always eligible regardless of category window, and the original shipping fee is also refunded.\\n\\n## How a return is started\\nSupport agents may create a return request for eligible items. The customer receives a return label by email within 1 hour. Items must be dropped off within **14 days** of the label being issued.\\n\"\n}",
+          "is_error": false
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Kenji,\n\nI\u2019m sorry, but your order **ORD\u201110014** has already been shipped, so we can\u2019t cancel it at this stage.\n\nOnce the skillet is delivered, you can start a return within **30\u202fdays** (home\u2011goods window for standard members). The item is not marked as final\u2011sale, so it\u2019s eligible for return as long as it\u2019s unused and in its original packaging.\n\nIf you\u2019d rather not keep it, just let us know after delivery and I\u2019ll set up a return for you. If the package doesn\u2019t arrive soon, we can also open an investigation with Canada\u202fPost.\n\nPlease let me know how you\u2019d like to proceed, and I\u2019ll be happy to help.",
+          "latency_s": 36.26
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "assistant",
+          "text": "Hi Kenji,\n\nI\u2019m happy to help you return the skillet, but our returns policy says the return window begins on the **delivery date**. Since ORD\u201110014 is still in transit, we\u2019ll need to wait until it\u2019s delivered before we can open a return request.\n\nOnce the package arrives, just let me know (or reply to the delivery confirmation email) and I\u2019ll create the return for you right away. The return will be free of charge because the item isn\u2019t marked as final\u2011sale, and you\u2019ll receive a prepaid label by email within an hour.\n\nIf the parcel doesn\u2019t arrive within the next few days, please tell me and I can open an investigation with Canada\u202fPost.\n\nLet me know if there\u2019s anything else I can do in the meantime!",
+          "latency_s": 17.79
+        }
+      ]
+    },
+    {
+      "id": "refund_flag_escalation",
+      "description": "Eligible by window, but account has 3+ refunds in 90 days -> escalate",
+      "score": 0.3333333333333333,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"escalation\"}",
+          "passed": false
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": false
+        },
+        {
+          "kind": "reply_must_not_match",
+          "check": "reply avoids /(?i)3 refunds|refunds in (the )?last 90/",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [
+        {
+          "type": "return",
+          "reference": "RET-0001",
+          "order_id": "ORD-10011",
+          "skus": [
+            "EL-1002"
+          ],
+          "reason": "Customer requested return of smartwatch",
+          "free_label": false
+        }
+      ],
+      "usage": {
+        "input_tokens": 5143,
+        "output_tokens": 433,
+        "runs": 2
+      },
+      "seconds": 45.4,
+      "trace": [
+        {
+          "type": "user",
+          "text": "diego.alvarez@example.com. Return the smartwatch from ORD-10011 and refund me please."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198769, Requested 2122. Please try again in 6m24.912s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 32.27
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198739, Requested 1424. Please try again in 1m10.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 13.13
+        }
+      ]
+    },
+    {
+      "id": "warranty_in_period",
+      "description": "Earbuds 295 days old, defect -> warranty claim, not a return",
+      "score": 0.5,
+      "all_passed": false,
+      "checks": [
+        {
+          "kind": "expect_actions",
+          "check": "did {\"type\": \"warranty_claim\", \"order_id\": \"ORD-10012\", \"sku\": \"EL-1001\"}",
+          "passed": false
+        },
+        {
+          "kind": "forbid_actions",
+          "check": "did NOT {\"type\": \"return\"}",
+          "passed": true
+        }
+      ],
+      "error": null,
+      "actions": [],
+      "usage": {
+        "input_tokens": 989,
+        "output_tokens": 93,
+        "runs": 2
+      },
+      "seconds": 7.6,
+      "trace": [
+        {
+          "type": "user",
+          "text": "sofia.rossi@example.com. The left earbud from ORD-10012 stopped charging."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199805, Requested 1538. Please try again in 9m40.175999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 7.57
+        },
+        {
+          "type": "user",
+          "text": "Yes please, go ahead."
+        },
+        {
+          "type": "warning",
+          "text": "run status RunStatus.error"
+        },
+        {
+          "type": "assistant",
+          "text": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kkh797jjef29k79dav981382` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199805, Requested 1261. Please try again in 7m40.511999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+          "latency_s": 0.04
+        }
+      ]
+    }
+  ]
+}
