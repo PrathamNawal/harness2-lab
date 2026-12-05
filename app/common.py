@@ -13,7 +13,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent.harness import load_harness  # noqa: E402
-from evals.run_evals import run_is_usable  # noqa: E402
+try:
+    from evals.run_evals import run_is_usable  # noqa: E402
+except ImportError:  # an older evals module still in memory; same rule, defined here
+    def run_is_usable(summary: dict) -> bool:
+        return not summary.get("errors") and (summary.get("input_tokens", 0) + summary.get("output_tokens", 0)) > 0
 from loop import versions as V  # noqa: E402
 
 RESULTS = ROOT / "evals" / "results"
