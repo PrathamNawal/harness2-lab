@@ -10,10 +10,10 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import (agent_model_factory, can_write, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
+from common import (agent_model_factory, can_write, run_is_usable, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
                     has_key, load_cases, load_results)
 from agent.harness import load_harness
-from evals.run_evals import DailyLimitReached, evaluate, run_is_usable
+from evals.run_evals import DailyLimitReached, evaluate
 from evals.run_evals import load_cases as eval_cases
 
 from ui import next_step, step_bar  # noqa: E402

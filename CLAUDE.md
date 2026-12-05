@@ -218,7 +218,7 @@ Tour order (store first, internals after; the report card comes before the loop 
 
 **Groq keys are per visitor.** The key lives only in the visitor's Streamlit session and is passed to the model explicitly (`agent_model_factory()`, `proposer_llm()` in `common.py`). It is never put in `os.environ`, which every session on a hosted server shares (an earlier version did this; the app now clears any leftover on each run).
 
-**Code reloads without a reboot.** Streamlit only re-imports changed modules inside `app/`. `streamlit_app.py` reloads `agent/`, `evals/` and `loop/` modules whose files changed since the server started, so a git push takes effect on the hosted app.
+**Code reloads without a reboot.** Streamlit only re-imports changed modules inside `app/`. `streamlit_app.py` reloads `agent/`, `evals/` and `loop/` modules whose files changed since the server started, so a git push takes effect on the hosted app. The reload must run **before** `streamlit_app.py` imports anything from `app/`: Streamlit re-imports a changed `app/` module itself, and if it needs a new name from `evals/` or `loop/`, the stale copy raises ImportError and takes the app down (happened 2026-12-05). App views import such helpers via `common.py`, which falls back if the name is missing.
 
 ### Hosting (Streamlit Community Cloud, free; Pratham's call 2026-12-05)
 

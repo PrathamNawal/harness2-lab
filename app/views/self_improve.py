@@ -9,8 +9,7 @@ from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ct
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import agent_model_factory, proposer_llm, can_write, BAD, BLUE, GOOD, MUTED, ORANGE, SUBSETS, diff_html, explain, has_key, versions
-from evals.run_evals import run_is_usable
+from common import agent_model_factory, proposer_llm, can_write, run_is_usable, BAD, BLUE, GOOD, MUTED, ORANGE, SUBSETS, diff_html, explain, has_key, versions
 from loop import versions as V
 from loop.outer_loop import STAGES, Loop, list_runs, read_run
 

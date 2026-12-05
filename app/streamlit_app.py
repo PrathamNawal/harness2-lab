@@ -14,10 +14,6 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import persist  # noqa: E402
-from common import groq_key_sidebar  # noqa: E402
-
-st.set_page_config(page_title="Kestrel Goods · Harness² Lab", page_icon="🪶", layout="wide")
 
 # Streamlit re-runs page files on every interaction but keeps imported modules from outside app/
 # (agent/, evals/, loop/) in memory. After a git push to the hosted app, reload the ones whose file
@@ -39,11 +35,24 @@ def reload_changed_modules():
         if not f or not os.path.exists(f):
             continue
         if os.path.getmtime(f) > seen.get(name, seen["_start"]):
-            importlib.reload(mod)
+            try:
+                importlib.reload(mod)
+            except Exception:
+                # A half-deployed push can fail to import for a moment; drop the module so the
+                # next import loads it fresh instead of keeping a stale or broken copy.
+                sys.modules.pop(name, None)
             seen[name] = time.time()
 
 
+# This must run BEFORE importing anything from app/ (common, persist, views): Streamlit re-imports a
+# changed app/ module itself, and if that module needs a new name from evals/ or loop/, the stale copy
+# in memory would raise ImportError and take the whole app down.
 reload_changed_modules()
+
+import persist  # noqa: E402
+from common import groq_key_sidebar  # noqa: E402
+
+st.set_page_config(page_title="Kestrel Goods · Harness² Lab", page_icon="🪶", layout="wide")
 
 # Older versions of this app put a visitor's Groq key in os.environ, which every session on a hosted
 # server shares. Keys now live only in each visitor's session, so clear any leftover from the process.
