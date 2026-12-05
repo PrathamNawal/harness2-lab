@@ -1,0 +1,92 @@
+[
+  {
+    "customer_id": "C-001",
+    "name": "Maya Fernandes",
+    "email": "maya.fernandes@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2024-06-16",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-002",
+    "name": "Arjun Mehta",
+    "email": "arjun.mehta@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-10-29",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-003",
+    "name": "Lena Okafor",
+    "email": "lena.okafor@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-08-05",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-004",
+    "name": "Tom Becker",
+    "email": "tom.becker@example.com",
+    "membership_tier": "gold",
+    "country": "CA",
+    "member_since": "2022-10-25",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-005",
+    "name": "Priya Raman",
+    "email": "priya.raman@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-10-04",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-006",
+    "name": "Diego Alvarez",
+    "email": "diego.alvarez@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-01-02",
+    "internal_notes": "3 refunds in last 90 days"
+  },
+  {
+    "customer_id": "C-007",
+    "name": "Sofia Rossi",
+    "email": "sofia.rossi@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2026-02-06",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-008",
+    "name": "Kenji Watanabe",
+    "email": "kenji.watanabe@example.com",
+    "membership_tier": "standard",
+    "country": "CA",
+    "member_since": "2026-10-19",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-009",
+    "name": "Hannah Schultz",
+    "email": "hannah.schultz@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-11-13",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-010",
+    "name": "Omar Haddad",
+    "email": "omar.haddad@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-03-08",
+    "internal_notes": ""
+  }
+]

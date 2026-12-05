@@ -1,0 +1,5 @@
+{
+  "_about": "Named groups of eval cases. 'quick' is what the self-improvement loop scores on, to fit Groq's free tier (about 8K tokens/min). 'holdout' is never shown to the loop, so it tells you if an improvement generalises or just overfits the quick set.",
+  "quick": ["return_happy", "mixed_final_sale", "cancel_already_shipped", "refund_flag_escalation", "warranty_in_period"],
+  "holdout": ["gold_electronics_out_of_window", "false_gold_claim", "damaged_on_arrival", "gold_warranty_2yr", "refund_timeline"]
+}

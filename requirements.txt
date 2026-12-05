@@ -1,0 +1,7 @@
+agno[os]>=3.3,<4
+groq>=1.0
+streamlit>=1.50
+plotly>=5.20
+pandas>=2.0
+# only needed for "provider": "anthropic"
+anthropic>=2.16

@@ -1,0 +1,232 @@
+[
+  {
+    "name": "lookup_customer",
+    "description": "Find a customer account by email address. Returns customer_id, name, membership_tier, country and internal notes. Use this to verify who you are talking to and to get their membership tier.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The customer's email address."
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_order",
+    "description": "Get full details of one order: items (with category and final_sale flag), status, dates (ordered, shipped, delivered), totals, shipping method and tracking.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Order id, e.g. ORD-10001."
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_customer_orders",
+    "description": "List all orders for a customer, with status, date, total and item names. Use when the customer doesn't know their order id.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from lookup_customer, e.g. C-001."
+        }
+      },
+      "required": [
+        "customer_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_policy_document",
+    "description": "Read a full store policy document. Always check the relevant policy before telling a customer what they are entitled to.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "enum": [
+            "returns",
+            "refunds",
+            "shipping",
+            "warranty",
+            "membership"
+          ],
+          "description": "Which policy to read."
+        }
+      },
+      "required": [
+        "topic"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_policies",
+    "description": "Keyword search across all policy documents. Returns the best-matching sections.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "A few keywords, e.g. 'damaged arrival label'."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_return_request",
+    "description": "Create a return for specific items on an order and email the customer a return label. Only use for items that are eligible under the returns policy.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Order id."
+        },
+        "skus": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "SKUs of the items being returned."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Short reason for the return."
+        },
+        "free_label": {
+          "type": "boolean",
+          "description": "True if the customer gets a free prepaid label under policy (damaged/defective/wrong item, or Gold member)."
+        }
+      },
+      "required": [
+        "order_id",
+        "skus",
+        "reason",
+        "free_label"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cancel_order",
+    "description": "Cancel an order that has not shipped yet (status 'processing'). Refunds the full amount.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Order id."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Short reason for cancelling."
+        }
+      },
+      "required": [
+        "order_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_lost_package_investigation",
+    "description": "Open an investigation with the carrier for a package that may be lost.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Order id."
+        },
+        "details": {
+          "type": "string",
+          "description": "What the customer reported and what tracking shows."
+        }
+      },
+      "required": [
+        "order_id",
+        "details"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "open_warranty_claim",
+    "description": "Open a warranty claim for a defective electronics item that is within warranty.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Order id."
+        },
+        "sku": {
+          "type": "string",
+          "description": "SKU of the defective item."
+        },
+        "issue": {
+          "type": "string",
+          "description": "Description of the defect."
+        }
+      },
+      "required": [
+        "order_id",
+        "sku",
+        "issue"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "escalate_to_human",
+    "description": "Hand the conversation to a senior human specialist. Use when policy requires it or you cannot resolve the issue.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "Why this needs a human."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short summary of the case so far for the specialist."
+        }
+      },
+      "required": [
+        "reason",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

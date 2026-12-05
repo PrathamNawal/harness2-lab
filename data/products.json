@@ -1,0 +1,86 @@
+[
+  {
+    "sku": "EL-1001",
+    "name": "Aurora Wireless Earbuds",
+    "category": "electronics",
+    "price": 89.0,
+    "final_sale": false
+  },
+  {
+    "sku": "EL-1002",
+    "name": "Pulse Smartwatch S2",
+    "category": "electronics",
+    "price": 199.0,
+    "final_sale": false
+  },
+  {
+    "sku": "EL-1003",
+    "name": "Lumen 4K Webcam",
+    "category": "electronics",
+    "price": 129.0,
+    "final_sale": false
+  },
+  {
+    "sku": "EL-1004",
+    "name": "Volt 20,000mAh Power Bank",
+    "category": "electronics",
+    "price": 49.0,
+    "final_sale": false
+  },
+  {
+    "sku": "EL-1005",
+    "name": "Echo Bluetooth Speaker Mini",
+    "category": "electronics",
+    "price": 59.0,
+    "final_sale": false
+  },
+  {
+    "sku": "HM-2001",
+    "name": "Linen Duvet Cover (Queen)",
+    "category": "home",
+    "price": 119.0,
+    "final_sale": false
+  },
+  {
+    "sku": "HM-2002",
+    "name": "Ceramic Pour-Over Coffee Set",
+    "category": "home",
+    "price": 45.0,
+    "final_sale": false
+  },
+  {
+    "sku": "HM-2003",
+    "name": "Cast Iron Skillet 12in",
+    "category": "home",
+    "price": 39.0,
+    "final_sale": false
+  },
+  {
+    "sku": "HM-2004",
+    "name": "Aroma Diffuser + Oils Kit",
+    "category": "home",
+    "price": 34.0,
+    "final_sale": true
+  },
+  {
+    "sku": "AP-3001",
+    "name": "Merino Crew Sweater",
+    "category": "apparel",
+    "price": 95.0,
+    "final_sale": false
+  },
+  {
+    "sku": "AP-3002",
+    "name": "Trail Runner Shoes",
+    "category": "apparel",
+    "price": 130.0,
+    "final_sale": false
+  },
+  {
+    "sku": "AP-3003",
+    "name": "Holiday Knit Beanie",
+    "category": "apparel",
+    "price": 18.0,
+    "final_sale": true
+  }
+]

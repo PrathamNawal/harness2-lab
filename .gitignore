@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+.wrangler/
+.dev.vars
+.security_key
+.streamlit/secrets.toml

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kestrel-support-agent",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "SupportAgentContainer",
+      "image": "../../Dockerfile",
+      "image_build_context": "../..",
+      "instance_type": "basic",   // 1/4 vCPU, 1 GiB memory: enough for Agno + FastAPI
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "SUPPORT_AGENT", "class_name": "SupportAgentContainer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SupportAgentContainer"] }]
+}
