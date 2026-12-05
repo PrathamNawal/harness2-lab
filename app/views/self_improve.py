@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import agent_model_factory, proposer_llm, can_write, BAD, BLUE, GOOD, MUTED, ORANGE, SUBSETS, diff_html, explain, has_key, versions
+from evals.run_evals import run_is_usable
 from loop import versions as V
 from loop.outer_loop import STAGES, Loop, list_runs, read_run
 
@@ -83,13 +84,19 @@ def render(events: list[dict], box, where: str = "live"):
             s = base["summary"]
             st.markdown(f"**Starting point:** {base['version']} passes {s['cases_passed']}/{s['cases']} cases · mean score **{s['mean_score']:.3f}**"
                         + (" (reused a saved eval, no tokens spent)" if base["type"] == "eval_reused" else ""))
+            if not run_is_usable(s):
+                st.warning("This starting score isn't real: the baseline eval hit Groq's rate limit and used no tokens, "
+                           "so only checks that pass by default counted. Newer versions of the loop re-run such a "
+                           "baseline instead of comparing against it.")
 
         for i in sorted({e["iteration"] for e in events if e.get("iteration")}):
             evs = [e for e in events if e.get("iteration") == i]
             dec = next((e for e in evs if e["type"] == "decision"), None)
             inv = next((e for e in evs if e["type"] == "proposal_invalid"), None)
+            stop = next((e for e in events if e["type"] == "stopped"), None)
             head = (f"Iteration {i} · " + (("✓ KEPT " if dec["accepted"] else "✗ REJECTED ") + dec["version"] if dec
-                                           else "⚠️ invalid proposal" if inv else "⏳ running…"))
+                                           else "⚠️ invalid proposal" if inv
+                                           else "⏹ stopped, not judged" if stop else "⏳ running…"))
             with st.expander(head, expanded=(i == it)):
                 diag = next((e for e in evs if e["type"] == "stage" and e["stage"] == "diagnose"), None)
                 if diag:

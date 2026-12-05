@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent.harness import load_harness  # noqa: E402
+from evals.run_evals import run_is_usable  # noqa: E402
 from loop import versions as V  # noqa: E402
 
 RESULTS = ROOT / "evals" / "results"
@@ -131,6 +132,8 @@ def load_results() -> list[dict]:
         except ValueError:
             continue
         s = d["summary"]
+        if not run_is_usable(s):
+            continue  # rate-limited or errored runs have meaningless scores; keep them out of the charts
         s.setdefault("subset", "all" if s.get("cases") == 17 else "custom")
         s.setdefault("kind", "manual")
         s.setdefault("started_at", p.name[:15])
@@ -139,7 +142,11 @@ def load_results() -> list[dict]:
 
 
 def versions() -> list[dict]:
-    return V.list_versions()
+    """Every harness version. Scores from errored or zero-token evals are dropped (see run_is_usable)."""
+    out = V.list_versions()
+    for m in out:
+        m["scores"] = {k: v for k, v in (m.get("scores") or {}).items() if run_is_usable(v)}
+    return out
 
 
 def harness_choices() -> dict:

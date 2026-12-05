@@ -27,13 +27,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agent.harness import load_harness  # noqa: E402
-from evals.run_evals import DailyLimitReached, evaluate, load_cases  # noqa: E402
+from evals.run_evals import DailyLimitReached, evaluate, load_cases, run_is_usable  # noqa: E402
 from loop import proposer as P  # noqa: E402
 from loop import versions as V  # noqa: E402
 
 RUNS = ROOT / "loop_runs"
 STAGES = ["diagnose", "propose", "validate", "evaluate", "decide"]
 TOKEN_SAVING_TO_KEEP = 0.15
+
+
+class EvalUnreliable(RuntimeError):
+    """An eval hit errors (usually rate limits), so its score can't be compared."""
 
 
 class Loop:
@@ -84,9 +88,22 @@ class Loop:
         saved = meta["scores"].get(subset, {}).get("result_path")
         if saved and Path(saved).exists():
             run = json.loads(Path(saved).read_text())
-            self.emit("eval_reused", version=vid, summary=run["summary"], result_path=saved)
-            return run
-        return self._eval(vid, cases, subset, "loop-baseline", 0)
+            if self._usable(run["summary"]):
+                self.emit("eval_reused", version=vid, summary=run["summary"], result_path=saved)
+                return run
+        run = self._eval(vid, cases, subset, "loop-baseline", 0)
+        if not self._usable(run["summary"]):
+            raise EvalUnreliable(f"The baseline eval of {vid} hit errors ({self._first_error(run)}), so there is "
+                                 "nothing reliable to compare against. Try again when the rate limit resets.")
+        return run
+
+    @staticmethod
+    def _usable(summary):
+        return run_is_usable(summary)
+
+    @staticmethod
+    def _first_error(run):
+        return next((r["error"] for r in run["results"] if r.get("error")), "unknown error")[:200]
 
     # ----- the loop -----
     def run(self, iterations=3, subset="quick"):
@@ -115,6 +132,8 @@ class Loop:
                     break
         except DailyLimitReached as e:
             self.emit("stopped", reason="daily_limit", text=f"Groq's daily free quota is used up. Try again tomorrow. ({e})")
+        except EvalUnreliable as e:
+            self.emit("stopped", reason="eval_errors", text=str(e))
         except Exception as e:  # surface anything else in the UI instead of crashing silently
             self.emit("stopped", reason="error", text=f"{type(e).__name__}: {e}")
             raise
@@ -165,6 +184,14 @@ class Loop:
         cs = cand_run["summary"]
 
         self.emit("stage", iteration=i, stage="decide", text="Comparing scores…")
+        if not self._usable(cs):
+            # An eval that hit errors says nothing about the edit: don't keep it, and don't tell the
+            # proposer it failed (it may be a good idea). Stop and let the person retry later.
+            why = f"Eval hit errors ({self._first_error(cand_run)}). Not judged; try again later."
+            meta = V.load_meta(vid, self.history)
+            meta.update(status="error", decision=why, parent_score=ps["mean_score"])
+            V.save_meta(meta, self.history)
+            raise EvalUnreliable(f"{vid}: {why}")
         p_tok, c_tok = ps["input_tokens"] + ps["output_tokens"], cs["input_tokens"] + cs["output_tokens"]
         if cs["mean_score"] > ps["mean_score"]:
             keep, why = True, f"Score went up: {ps['mean_score']:.3f} → {cs['mean_score']:.3f}."

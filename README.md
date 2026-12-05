@@ -59,12 +59,12 @@ Run 3 also failed a warranty claim the other two runs passed. Same harness, same
 - **The harness is a product surface.** The refund failure isn't a model problem. A sentence telling the agent which policy to check would likely fix it, which is a writing and information-design problem as much as an engineering one.
 - **You can't improve what you can't score.** Most of the work was the report card, not the loop. Designing cases that test one rule each, and checks on actions rather than words, is what makes "better" mean something.
 - **LLM evals are noisy, so the decision rule matters.** The same harness scored 0.867 and 0.767 on the same five cases. A naive "keep if higher" loop would happily keep noise.
-- **Free-tier limits are a design constraint, not a footnote.** A rate-limited run once came back scoring 0.333 with zero tokens used: a broken API looked like a broken agent. Telling those apart is now on the list below.
+- **Free-tier limits are a design constraint, not a footnote.** A rate-limited run once came back scoring 0.333 with zero tokens used: a broken API looked like a broken agent. Now any run that errored or used no tokens counts as an error, never as a score, and the loop re-runs a baseline like that instead of comparing against it.
 
 ## What's next
 
 - [ ] First complete loop run on Groq, then report quick **and** holdout scores before and after.
-- [ ] Treat rate-limited runs as errors, never as low scores.
+- [x] Treat rate-limited runs as errors, never as low scores.
 - [ ] Run each eval more than once and keep on the average, to beat the noise.
 - [ ] A simulated customer (a second model) instead of scripted turns, and an LLM judge for tone.
 
