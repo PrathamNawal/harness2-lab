@@ -1,0 +1,19 @@
+{
+  "id": "v005",
+  "parent": "v003",
+  "status": "evaluating",
+  "created_at": "2026-12-26T16:40:10",
+  "iteration": 5,
+  "loop_run": "20261226-140649",
+  "change_summary": "Only investigate after 10 days; reference it.",
+  "diagnosis": "The agent is creating or skipping actions that the policy forbids \u2013 it returns items that are final\u2011sale, over the $500 threshold, or past the return window, and it fails to investigate lost packages or to include the required 10\u202f% wording for store\u2011credit questions.  The policy text is correctly read, but the decision logic lacks explicit checks for these constraints.",
+  "hypothesis": "Require investigations only after a minimum tracking\u2011stuck period and include the investigation reference in the response.",
+  "edits": [
+    {
+      "file": "system_prompt.md",
+      "op": "append",
+      "text": "- If a package is still marked **shipped** and the last tracking event is older than 10 days, you may open a lost\u2011package investigation.  After calling *open_lost_package_investigation*, include the returned *investigation_reference* in your reply.  Do not open an investigation for <10 days of inactivity."
+    }
+  ],
+  "scores": {}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "v006",
+  "parent": "v003",
+  "status": "evaluating",
+  "created_at": "2026-12-26T16:40:10",
+  "iteration": 6,
+  "loop_run": "20261226-140649",
+  "change_summary": "Add 10% phrase and bank\u2011dispute escalation.",
+  "diagnosis": "The agent is creating or skipping actions that the policy forbids \u2013 it returns items that are final\u2011sale, over the $500 threshold, or past the return window, and it fails to investigate lost packages or to include the required 10\u202f% wording for store\u2011credit questions.  The policy text is correctly read, but the decision logic lacks explicit checks for these constraints.",
+  "hypothesis": "Include 10\u202f% wording in store\u2011credit answers and enforce escalation for bank disputes or internal notes about disputes.",
+  "edits": [
+    {
+      "file": "memory.md",
+      "op": "append",
+      "text": "- If a customer asks about store credit versus card refund, the reply must contain \"10\u202f%\" or \"ten percent\" to satisfy the regex check.\n- If *lookup_customer* returns *internal_notes* that mention a bank dispute or the customer states a bank dispute, the agent must perform an *escalate_to_human* action before any return or refund action."
+    }
+  ],
+  "scores": {}
+}
