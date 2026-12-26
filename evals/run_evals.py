@@ -176,6 +176,16 @@ def _fingerprint(harness, cases):
             "code": _digest(*(p.read_text(errors="replace") for p in [*files, Path(__file__)]))}
 
 
+def _run_key(harness, cases, seed):
+    """Changes whenever anything that shapes an answer changes, so old progress is never reused."""
+    files = sorted(p for d in ("agent", "data") for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix != ".pyc")
+    config = {k: v for k, v in harness.config.items() if k not in ("name", "local_model")}
+    return _digest(harness.system_prompt, harness.memory, json.dumps(harness.tools, sort_keys=True),
+                   json.dumps(config, sort_keys=True), model_name(harness),
+                   local_url() if provider_name(harness) == "local" else "", str(seed),
+                   json.dumps(cases, sort_keys=True), *(p.read_text(errors="replace") for p in files))
+
+
 def _load_progress(path):
     """{(case_id, repeat): result} from a progress file. A line cut off by a kill is ignored."""
     done = {}

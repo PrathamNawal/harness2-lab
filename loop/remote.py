@@ -28,6 +28,10 @@ class BenchFailed(RuntimeError):
     """The runners did not produce a complete result. Nothing may be scored from it."""
 
 
+class RunnersFailed(BenchFailed):
+    """The runners finished and reported that the run is unusable."""
+
+
 def git(*args, stdin=None, env=None, cwd=ROOT):
     out = subprocess.run(["git", *args], input=stdin, env={**os.environ, **(env or {})}, cwd=cwd, capture_output=True)
     if out.returncode:
@@ -55,11 +59,17 @@ class RemoteEvaluator:
         # Harnesses in the same request share seeds, which makes their comparison less noisy.
         files["bench/jobs.json"] = json.dumps({"model": self.model, "shards": self.shards, "seed": int(key[:6], 16),
                                                "jobs": spec}, indent=1).encode()
-        branch = f"claude/bench-{key}"
-        if not git("ls-remote", self.remote, f"refs/heads/{branch}"):
-            self._push(branch, files)
-            self.log(f"sent {sum(len(s['cases']) * s['repeats'] for s in spec)} conversations to {self.shards} runners ({branch})")
-        return self._collect(branch, spec)
+        for attempt in range(1, 4):
+            branch = f"claude/bench-{key}" + (f"-r{attempt}" if attempt > 1 else "")
+            if not git("ls-remote", self.remote, f"refs/heads/{branch}"):
+                self._push(branch, files)
+                self.log(f"sent {sum(len(s['cases']) * s['repeats'] for s in spec)} conversations to {self.shards} runners ({branch})")
+            try:
+                return self._collect(branch, spec)
+            except RunnersFailed as e:  # that branch holds a failed run for good: ask again on a new one
+                self.log(f"attempt {attempt} failed: {e}")
+                error = e
+        raise error
 
     def _push(self, branch, files):
         """Commit HEAD plus the bench files without touching the working tree or its index."""
@@ -86,7 +96,7 @@ class RemoteEvaluator:
             time.sleep(self.poll)
         status = json.loads(git("show", f"{ref}:bench/status.json"))
         if status["state"] != "done":
-            raise BenchFailed(f"{branch}: {status['reason']}")
+            raise RunnersFailed(f"{branch}: {status['reason']}")
         runs = [json.loads(git("show", f"{ref}:bench/result-{k}.json")) for k in range(len(spec))]
         for run, want in zip(runs, spec):
             got = sorted((r["id"], r["repeat"]) for r in run["results"])
