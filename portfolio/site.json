@@ -1,0 +1,22 @@
+{
+  "title": "Harness² Lab",
+  "author": "Pratham Nawal",
+  "positioning": "A support agent with a scorecard, and a loop built to improve its instructions. The loop is not yet proven.",
+  "url": "https://prathamnawal.github.io",
+  "github": "https://github.com/PrathamNawal/harness2-lab",
+  "sidebar": [
+    {
+      "label": "Harness² Lab",
+      "items": [
+        {
+          "slug": "work/harness-lab",
+          "label": "Product story"
+        },
+        {
+          "slug": "work/harness-lab-design",
+          "label": "Agent design"
+        }
+      ]
+    }
+  ]
+}

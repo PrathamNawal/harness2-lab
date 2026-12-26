@@ -95,6 +95,7 @@ support-agent/
 │   ├── persist.py         saves/restores history to the lab-history branch on GitHub (for hosted copies)
 │   ├── ui.py              guided-tour pieces: store header, step bar, Next buttons, store data, suggested questions
 │   └── views/             home.py · chat.py · architecture.py · evals.py · self_improve.py
+├── portfolio/             write-up site (product story, agent design); `npm run build`, not published
 ├── scripts/
 │   ├── generate_data.py   rebuilds data/*.json (policies are hand-written)
 │   └── share.sh           runs the agent server + a free Cloudflare Tunnel (public URL from your Mac)
