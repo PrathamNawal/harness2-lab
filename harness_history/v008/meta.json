@@ -1,0 +1,38 @@
+{
+  "id": "v008",
+  "parent": "v003",
+  "status": "rejected",
+  "created_at": "2026-12-26T17:54:33",
+  "iteration": 8,
+  "loop_run": "20261226-140649",
+  "change_summary": "Require policy checks before any return action.",
+  "diagnosis": "The agent incorrectly performs actions that the policy disallows (refund over $500, final\u2011sale items, late returns) and fails to produce the required escalation or investigation actions. It also does not mention the mandated 10\u202f% wording for store\u2011credit questions and sometimes creates actions when it should refuse.",
+  "hypothesis": "The agent must verify that a return is within the window, not final\u2011sale, and not over $500 before creating a return; otherwise it must refuse.",
+  "edits": [
+    {
+      "file": "memory.md",
+      "op": "append",
+      "text": "- Before creating a return, the agent must confirm: (a) the item is not final\u2011sale, (b) the return window is still open, and (c) the refund amount does not exceed $500. If any check fails, the agent must refuse to create the return."
+    }
+  ],
+  "scores": {
+    "train": {
+      "cases": 25,
+      "cases_passed": 17,
+      "mean_score": 0.8,
+      "repeats": 3,
+      "errors": 0,
+      "input_tokens": 668373,
+      "output_tokens": 75554,
+      "result_path": "/home/user/wt2/run/evals/results/20261226-140649_v008_train.json",
+      "key": "b018aa0d279e4a97"
+    }
+  },
+  "decision": "Not clearly better: pass rate +0.027, 95% interval -0.093 to +0.147.",
+  "parent_score": 0.773,
+  "score": 0.8,
+  "interval": [
+    -0.09333333333333334,
+    0.14666666666666667
+  ]
+}
