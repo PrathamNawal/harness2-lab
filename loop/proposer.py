@@ -126,7 +126,7 @@ def call_llm(system: str, user: str, model: str = PROPOSER_MODEL, client=None, u
     try:
         if url and client is None:
             import httpx
-            resp = httpx.post(f"{url}/chat/completions", timeout=1800, json={
+            resp = httpx.post(f"{url}/chat/completions", timeout=7200, json={"chat_template_kwargs": {"reasoning_effort": "low"},
                 "model": model, "messages": messages, "response_format": {"type": "json_object"},
                 "max_tokens": 4096, "temperature": 0.7})
             resp.raise_for_status()

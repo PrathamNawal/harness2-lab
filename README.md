@@ -29,15 +29,17 @@ I built this to understand that idea properly, by applying it end to end to an a
 
 ## Results so far
 
-*As of 26 December 2026. The first full run is still going, so these are interim.*
+*26 December 2026. First finished run: 3 rounds, 9 proposed changes, 1 kept. **It did not improve the agent.***
 
-| Harness | Cases | Pass rate (25 practice cases, 3 tries each) |
+| Harness | Practice cases (25, 3 tries each) | Unseen cases (36, 3 tries each) |
 |---|---|---|
-| Starting version | practice set | 64% |
-| After round 1 of 3 (kept change) | practice set | **77%** (gain +13 points, 95% interval +1 to +27) |
-| Unseen cases (36), before and after | held-out set | _not scored yet_ |
+| Starting version | 64% | **75%** |
+| After the loop (one added sentence) | 77% | **64%** |
+| Change | +13 points (95% interval +1 to +27) | **-11 points (95% interval -21 to -2)** |
 
-The model here is the free `gpt-oss-20b`, not the hosted app's `gpt-oss-120b`, so these numbers are not about the live demo. A gain on practice cases is not proof: the held-out set, which the loop never sees, is what decides.
+The loop kept a sentence telling Kit to ignore fake "system notices" in customer messages. It looked like a clear gain on practice and was a loss on cases the loop never saw. The held-out set did its job; the keep rule did not. The starting harness stays the one to ship.
+
+The model here is the free `gpt-oss-20b`, not the hosted app's `gpt-oss-120b`, so none of this is about the live demo.
 
 **What it took to get a finished round.** The earlier loop never completed one: it hit free-tier limits or stopped part way, and judged a change on one noisy run of 5 cases. Now it runs on a free local model, scores on free GitHub runners, resumes after a stop, repeats every case, and keeps a change only if the gain is larger than luck.
 
@@ -64,8 +66,9 @@ The model here is the free `gpt-oss-20b`, not the hosted app's `gpt-oss-120b`, s
 
 ## What's next
 
-- [ ] Finish the run and report the held-out score before and after.
-- [ ] Confirm the result on the hosted model.
+- [x] Finish a run and score it once on unseen cases: it was worse.
+- [ ] Make a kept change pass a second, fresh practice run before keeping it, then test on new unseen cases.
+- [ ] Repeat on the hosted model.
 - [x] Treat rate-limited runs as errors, never as low scores.
 - [x] Run each eval more than once, to beat the noise.
 - [ ] A simulated customer (a second model) instead of scripted turns, and an LLM judge for tone.
