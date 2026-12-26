@@ -1,7 +1,7 @@
 {
   "id": "v002",
   "parent": "v000",
-  "status": "evaluating",
+  "status": "rejected",
   "created_at": "2026-12-26T15:04:41",
   "iteration": 2,
   "loop_run": "20261226-140649",
@@ -20,5 +20,24 @@
       "text": "- If the total value of a return request exceeds $500, the agent must not create the return; it must instead initiate an escalation to a human."
     }
   ],
-  "scores": {}
+  "scores": {
+    "train": {
+      "cases": 25,
+      "cases_passed": 16,
+      "mean_score": 0.733,
+      "repeats": 3,
+      "errors": 0,
+      "input_tokens": 654334,
+      "output_tokens": 74001,
+      "result_path": "/home/user/wt2/run/evals/results/20261226-140649_v002_train.json",
+      "key": "a8ec4126aa9163e5"
+    }
+  },
+  "decision": "Cleared the bar (pass rate +0.093, 95% interval +0.013 to +0.187), but v003 was better.",
+  "parent_score": 0.64,
+  "score": 0.733,
+  "interval": [
+    0.013333333333333332,
+    0.18666666666666668
+  ]
 }

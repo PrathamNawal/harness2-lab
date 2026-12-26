@@ -1,5 +1,5 @@
 {
-  "name": "v000",
+  "name": "v003",
   "provider": "groq",
   "model": "openai/gpt-oss-120b",
   "reasoning_effort": "medium",
