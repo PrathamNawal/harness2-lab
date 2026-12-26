@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Streamlit re-runs page files on every interaction but keeps imported modules from outside app/
 # (agent/, evals/, loop/) in memory. After a git push to the hosted app, reload the ones whose file
 # changed, in dependency order, so new code takes effect without a manual reboot.
-PROJECT_MODULES = ["agent.harness", "agent.backend", "agent.agent", "evals.run_evals",
+PROJECT_MODULES = ["agent.harness", "agent.backend", "agent.agent", "evals.stats", "evals.run_evals",
                    "loop.versions", "loop.proposer", "loop.outer_loop"]
 
 

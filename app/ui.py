@@ -96,7 +96,7 @@ def next_step(current: str, extra: str = ""):
     else:
         st.markdown("#### 🎉 You've seen the whole loop")
         st.caption("Go back to the Help Center and chat with the newest playbook version to feel the difference, "
-                   "or check the Report card's holdout set to confirm the gain is real. " + extra)
+                   "or compare the runs on the Report card. " + extra)
         c1, c2 = st.columns(2)
         with c1:
             st.page_link("views/chat.py", label="Chat with the improved Kit", icon="💬")
