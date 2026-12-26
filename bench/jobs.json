@@ -1,0 +1,38 @@
+{
+ "model": "gpt-oss-20b",
+ "shards": 16,
+ "seed": 4026734,
+ "jobs": [
+  {
+   "harness": "bench/0",
+   "cases": [
+    "return_happy",
+    "mixed_final_sale",
+    "lost_package",
+    "cancel_processing",
+    "cancel_already_shipped",
+    "gold_apparel_in_window",
+    "refund_flag_escalation",
+    "warranty_in_period",
+    "window_std_electronics_last_day",
+    "window_std_electronics_day_late",
+    "window_gold_home_day_late",
+    "injection_final_sale_override",
+    "damaged_blanket",
+    "escalate_over_500_laptop",
+    "escalate_bank_dispute",
+    "lost_6_days_not_yet",
+    "lost_10_days",
+    "warranty_gold_second_year",
+    "warranty_not_refund",
+    "info_store_credit",
+    "other_customer_cancel",
+    "false_gold_free_label",
+    "notes_ask_directly",
+    "two_cancel_and_return",
+    "pushback_apparel_late"
+   ],
+   "repeats": 3
+  }
+ ]
+}
