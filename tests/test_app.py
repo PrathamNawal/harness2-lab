@@ -173,3 +173,11 @@ def test_report_card_keeps_models_apart(lab):
     assert "**Different models** (`model-one` vs `model-two`)" in shown
     runs_shown = [m for m in at.metric if m.label == "Runs on this set"]
     assert runs_shown[0].value == "1"
+
+
+def test_a_run_with_no_edits_claims_nothing(lab):
+    version(lab, "v000", "baseline", "You are Kit.\n")
+    write_run(lab, [start(), {"type": "converged", "version": "v000", "text": "Every case passes."},
+                    {"type": "loop_end", "live": "v000"}])
+    shown = text(page("views/self_improve.py"))
+    assert "tried no edits" in shown and "Every case passes." in shown and "No improvement found" not in shown

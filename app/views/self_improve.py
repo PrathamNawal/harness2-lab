@@ -186,7 +186,10 @@ def headline(t: dict):
     st.markdown("### Did Kit get better?")
     f, kept = t["final"], sum(x["outcome"] == "kept" for x in t["ideas"])
     done = t["status"] == "finished"
-    if done and not kept:
+    if done and not t["ideas"]:
+        why = next((e["text"] for e in t["events"] if e["type"] == "converged"), "")
+        st.info(f"**This run tried no edits**, so there is nothing to compare. {why}")
+    elif done and not kept:
         st.warning(f"**No improvement found.** The loop tried {len(t['ideas'])} idea(s) and kept none, so Kit's playbook "
                    "is exactly as it started. That is a real result: none of the edits did better than what Kit had.")
     if f and f.get("status") == "done":
