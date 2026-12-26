@@ -7,3 +7,4 @@ node_modules
 *.md
 !data/policies/*.md
 !harness/*.md
+portfolio/
