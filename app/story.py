@@ -77,7 +77,7 @@ def run_story(runs: Path, run_id: str, meta_of=lambda version: {}) -> dict:
     checks = [f for f in final_checks(runs) if f.get("before") == before and f.get("after") == after]
     return {"run_id": run_id, "events": events, "start": start, "status": status,
             "reason": state.get("reason") or (stopped or {}).get("text", ""),
-            "resumable": bool(state), "before": before, "after": after, "ideas": ideas,
+            "resumable": bool(state), "params": state.get("params") or {}, "before": before, "after": after, "ideas": ideas,
             "final": checks[-1] if checks else None}
 
 

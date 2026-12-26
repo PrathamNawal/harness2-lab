@@ -132,6 +132,19 @@ def test_paused_run_says_how_to_continue(lab):
     assert "No improvement found" not in shown  # it never got to try
 
 
+def test_continue_button_resumes_that_run(lab, monkeypatch):
+    from loop.outer_loop import Loop
+    resumed = []
+    monkeypatch.setattr(Loop, "run", lambda self, **kw: resumed.append(kw))
+    version(lab, "v000", "baseline", "You are Kit.\n")
+    write_run(lab, [start()], state={"status": "paused", "reason": "quota"})
+    at = page("views/self_improve.py")
+    assert at.button(key="resume-20260101-000000").disabled  # no key yet
+    at.text_input(key="groq_key_input").set_value("gsk_made_up").run()
+    at.button(key="resume-20260101-000000").click().run()
+    assert not at.exception and resumed == [{"resume": "20260101-000000"}]
+
+
 def test_run_saved_by_the_older_loop(lab):
     """Shapes on the lab-history branch: no state file, no intervals, no final check."""
     old = [start(), {"type": "stage", "iteration": 1, "stage": "evaluate", "text": ""},

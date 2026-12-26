@@ -94,7 +94,7 @@ def render(events: list[dict], box, where: str = "live"):
             dec = next((e for e in evs if e["type"] == "decision"), None)
             inv = next((e for e in evs if e["type"] == "proposal_invalid"), None)
             stop = next((e for e in events if e["type"] == "stopped"), None)
-            head = (f"Iteration {i} · " + (("✓ KEPT " if dec["accepted"] else "✗ REJECTED ") + dec["version"] if dec
+            head = (f"Idea {i} · " + (("✓ KEPT " if dec["accepted"] else "✗ REJECTED ") + dec["version"] if dec
                                            else "⚠️ invalid proposal" if inv
                                            else "⏹ stopped, not judged" if stop else "⏳ running…"))
             with st.expander(head, expanded=(i == it)):
@@ -157,10 +157,40 @@ def render(events: list[dict], box, where: str = "live"):
             st.success(f"Loop finished. Kit's live playbook is now **{end['live']}**.")
 
 
+def save_history(message: str):
+    import persist
+    msg = persist.push_safely(message)
+    if msg:
+        st.caption(msg)
+    st.cache_data.clear()
+
+
+def flags(t: dict) -> str:
+    """The provider and model the run used, so a suggested command repeats them."""
+    return "".join(f" --{k} {t['params'][k]}" for k in ("provider", "model") if t["params"].get(k))
+
+
+def resume_run(run_id: str):
+    """Owner only: continue a paused run from the app (the hosted copy has no terminal)."""
+    if not st.button("▶️ Continue this run here", key=f"resume-{run_id}", disabled=not (has_key() and can_write()),
+                     help="Needs the owner passcode and a Groq key."):
+        return
+    box = st.empty()
+    try:
+        Loop(on_event=_thread_safe(lambda ev: box.caption(f"Working… {ev['type']} {ev.get('case', '')}")),
+             model_factory=agent_model_factory(), llm=proposer_llm()).run(resume=run_id)
+    except Exception as e:
+        st.error(f"The loop stopped with an error: {type(e).__name__}: {e}")
+        return
+    save_history(f"Resumed loop run {run_id}: live harness {V.live_version(V.HISTORY)}")
+    st.success("Done. Reload the page to see the result.")
+
+
 def resume_help(run_id: str):
     st.markdown("**How to continue it:** nothing already tested is lost or paid for twice. On the machine that holds this "
                 "run, once the model is available again, run:")
     st.code(f"python -m loop.outer_loop --resume {run_id}", language="bash")
+    resume_run(run_id)
 
 
 def run_banner(t: dict):
@@ -214,12 +244,12 @@ def headline(t: dict):
     elif f:
         st.warning(f"⏸️ The final check on unseen cases is paused: {f.get('reason', '')} Run it again to finish it:")
         st.code(f"python -m loop.final_check --before {f['before']} --after {f['after']} --subset {f['subset']} "
-                f"--repeats {f['repeats']}", language="bash")
+                f"--repeats {f['repeats']}{flags(t)}", language="bash")
     elif kept:
         st.info(f"**Not proven yet.** The loop kept {kept} edit(s) because they did better on the practice cases, but "
                 f"{t['before']} and {t['after']} have not been compared on unseen cases. To measure it:")
         st.code(f"python -m loop.final_check --before {t['before']} --after {t['after']} --subset "
-                f"{'heldout' if 'heldout' in SUBSETS else 'holdout'} --repeats 3", language="bash")
+                f"{'heldout' if 'heldout' in SUBSETS else 'holdout'} --repeats 3{flags(t)}", language="bash")
     elif not done:
         st.info("No result yet: no edit has been kept, and the run has not finished.")
 
@@ -301,14 +331,13 @@ with tab_story:
 
 with tab_live:
     c1, c2, c3 = st.columns(3)
-    iters = c1.number_input("Iterations", 1, 6, 2, help="Each iteration = one proposal + one eval of the candidate.")
+    iters = c1.number_input("Rounds", 1, 6, 2, help="Each round the coach suggests a few ideas, and each one is tested.")
     subset = c2.selectbox("Practise on", [x for x in ("train", "quick") if x in SUBSETS],
                           help="Held-out cases are not offered here: the loop must never learn from them.")
     n = len(SUBSETS[subset])
     c3.metric("Cases per eval", n)
-    st.caption(f"Rough cost: ~{n * 6} model requests per iteration. With Groq's free ≈8K tokens/min the loop pauses on rate limits; "
-               f"expect several minutes per iteration and roughly {n * 15}K–{n * 25}K tokens of the 200K/day quota. "
-               "Cached prompt tokens don't count toward the limit, which helps a lot.")
+    st.caption("Each case is graded several times, so a run costs many model requests. On Groq's free tier expect it to hit "
+               "the limit and **pause**; continue it later from **What happened** without repeating finished cases.")
     if not has_key():
         st.warning("Add your Groq key in the sidebar to run the loop. You can still replay past runs.")
     if not can_write():
@@ -322,17 +351,13 @@ with tab_live:
         def on_event(ev):
             events.append(ev)
             if ev["type"] in ("stage", "case_done", "proposal", "candidate", "decision", "proposal_invalid",
-                              "eval_done", "eval_reused", "converged", "stopped", "loop_end", "loop_start"):
+                              "eval_done", "eval_reused", "converged", "stopped", "loop_end", "loop_start", "resumed"):
                 render(events, live_box)
         try:
             Loop(on_event=_thread_safe(on_event), model_factory=agent_model_factory(), llm=proposer_llm()).run(int(iters), subset)
         except Exception as e:
             st.error(f"The loop stopped with an error: {type(e).__name__}: {e}")
-        import persist
-        msg = persist.push_safely(f"Loop run {events[0]['run_id'] if events else ''}: live harness {V.live_version()}")
-        if msg:
-            st.caption(msg)
-        st.cache_data.clear()
+        save_history(f"Loop run {events[0]['run_id'] if events else ''}: live harness {V.live_version(V.HISTORY)}")
 
 with tab_replay:
     if not runs:
