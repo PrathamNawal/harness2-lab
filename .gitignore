@@ -5,3 +5,4 @@ node_modules/
 .dev.vars
 .security_key
 .streamlit/secrets.toml
+evals/results/.progress/

@@ -1,7 +1,8 @@
 """The agent: an Agno Agent built from a harness folder, talking to the mock backend.
 
-The LLM comes from harness/config.json ("provider": groq by default, or anthropic),
-so switching models is a harness change the outer loop can make too.
+The LLM comes from harness/config.json ("provider": groq by default, anthropic, or local:
+any OpenAI-compatible server), so switching models is a harness change. An eval can also
+switch for one run with with_model(), without editing the file.
 
 Agno runs the tool loop. We keep three things in our own hands:
   1. The harness: Agno gets our system prompt verbatim (`system_message`) and our
@@ -15,8 +16,10 @@ Agno features that would add hidden text to the prompt (agentic memory,
 learning, extra instructions, datetime injection) are left OFF on purpose.
 """
 
+import os
 import time
 import uuid
+from dataclasses import replace
 
 from agno.agent import Agent
 from agno.db.in_memory import InMemoryDb
@@ -27,6 +30,38 @@ from .backend import StoreBackend
 from .harness import Harness
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+LOCAL_URL = "http://127.0.0.1:8099/v1"
+LOCAL_TEMPERATURE = 0.7   # fixed, so two harnesses are compared under the same sampling
+LOCAL_TIMEOUT = 900       # seconds; a small CPU server can take minutes per reply
+
+
+def provider_name(harness: Harness) -> str:
+    return harness.config.get("provider", "groq")
+
+
+def local_url() -> str:
+    return os.environ.get("LOCAL_LLM_URL") or LOCAL_URL
+
+
+def model_name(harness: Harness) -> str:
+    """The model that will really be requested: what build_model uses and evals record.
+
+    For the local provider: an explicit with_model() name, else LOCAL_LLM_MODEL, else config.
+    """
+    cfg = harness.config
+    if provider_name(harness) == "local":
+        return cfg.get("local_model") or os.environ.get("LOCAL_LLM_MODEL") or cfg["model"]
+    return cfg["model"]
+
+
+def with_model(harness: Harness, provider: str | None = None, model: str | None = None) -> Harness:
+    """A copy of the harness on another provider/model, in memory only."""
+    cfg = dict(harness.config)
+    if provider:
+        cfg["provider"] = provider
+    if model:
+        cfg["model"] = cfg["local_model"] = model
+    return replace(harness, config=cfg)
 
 
 def build_model(harness: Harness, **client_overrides) -> Model:
@@ -34,6 +69,7 @@ def build_model(harness: Harness, **client_overrides) -> Model:
 
     groq       (default) Groq's free tier, key from GROQ_API_KEY
     anthropic  Claude, key from ANTHROPIC_API_KEY (or `ant auth login`)
+    local      OpenAI-compatible server at LOCAL_LLM_URL, no key
     """
     cfg = harness.config
     provider = cfg.get("provider", "groq")
@@ -66,7 +102,26 @@ def build_model(harness: Harness, **client_overrides) -> Model:
         kwargs.update(client_overrides)
         return Claude(**kwargs)
 
-    raise ValueError(f"Unknown provider '{provider}' in config.json (use 'groq' or 'anthropic').")
+    if provider == "local":
+        from agno.models.openai.like import OpenAILike
+
+        temperature = cfg.get("temperature")
+        kwargs = dict(
+            id=model_name(harness),
+            base_url=local_url(),
+            api_key="not-needed",   # never send a real key to whatever listens there
+            max_tokens=cfg.get("max_tokens", 8192),
+            temperature=LOCAL_TEMPERATURE if temperature is None else temperature,
+            timeout=LOCAL_TIMEOUT,
+            max_retries=2,
+        )
+        if cfg.get("reasoning_effort"):
+            # how llama.cpp passes the effort to the gpt-oss chat template
+            kwargs["extra_body"] = {"chat_template_kwargs": {"reasoning_effort": cfg["reasoning_effort"]}}
+        kwargs.update(client_overrides)   # e.g. seed=
+        return OpenAILike(**kwargs)
+
+    raise ValueError(f"Unknown provider '{provider}' in config.json (use 'groq', 'anthropic' or 'local').")
 
 
 def build_tools(harness: Harness, backend: StoreBackend) -> list[Function]:
