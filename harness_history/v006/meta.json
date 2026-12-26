@@ -1,7 +1,7 @@
 {
   "id": "v006",
   "parent": "v003",
-  "status": "evaluating",
+  "status": "rejected",
   "created_at": "2026-12-26T16:40:10",
   "iteration": 6,
   "loop_run": "20261226-140649",
@@ -15,5 +15,24 @@
       "text": "- If a customer asks about store credit versus card refund, the reply must contain \"10\u202f%\" or \"ten percent\" to satisfy the regex check.\n- If *lookup_customer* returns *internal_notes* that mention a bank dispute or the customer states a bank dispute, the agent must perform an *escalate_to_human* action before any return or refund action."
     }
   ],
-  "scores": {}
+  "scores": {
+    "train": {
+      "cases": 25,
+      "cases_passed": 17,
+      "mean_score": 0.787,
+      "repeats": 3,
+      "errors": 0,
+      "input_tokens": 681795,
+      "output_tokens": 74735,
+      "result_path": "/home/user/wt2/run/evals/results/20261226-140649_v006_train.json",
+      "key": "b9f83e01c1de2dad"
+    }
+  },
+  "decision": "Not clearly better: pass rate +0.013, 95% interval -0.120 to +0.160.",
+  "parent_score": 0.773,
+  "score": 0.787,
+  "interval": [
+    -0.12,
+    0.16
+  ]
 }

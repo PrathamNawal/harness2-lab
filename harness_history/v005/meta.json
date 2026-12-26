@@ -1,7 +1,7 @@
 {
   "id": "v005",
   "parent": "v003",
-  "status": "evaluating",
+  "status": "rejected",
   "created_at": "2026-12-26T16:40:10",
   "iteration": 5,
   "loop_run": "20261226-140649",
@@ -15,5 +15,12 @@
       "text": "- If a package is still marked **shipped** and the last tracking event is older than 10 days, you may open a lost\u2011package investigation.  After calling *open_lost_package_investigation*, include the returned *investigation_reference* in your reply.  Do not open an investigation for <10 days of inactivity."
     }
   ],
-  "scores": {}
+  "scores": {},
+  "decision": "Screen: no gain on the screen cases (-0.026).",
+  "parent_score": 0.564,
+  "score": 0.538,
+  "interval": [
+    -0.2564102564102564,
+    0.1794871794871795
+  ]
 }

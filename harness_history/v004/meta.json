@@ -1,7 +1,7 @@
 {
   "id": "v004",
   "parent": "v003",
-  "status": "evaluating",
+  "status": "rejected",
   "created_at": "2026-12-26T16:40:09",
   "iteration": 4,
   "loop_run": "20261226-140649",
@@ -15,5 +15,24 @@
       "text": "- Before creating a return, confirm:\n  * The item is not marked **final_sale** on the order.\n  * The order\u2019s status is **delivered**.\n  * The return window is still open \u2013 calculate days from *delivered_at*.\n  * The order total does not exceed $500 for a standard member.\n  * The customer has not exceeded the 3\u2011refunds\u2011in\u201190\u2011days limit. If any of these checks fail, do not create a return; instead explain the restriction and offer the alternative (refund via card, store credit, or escalation)."
     }
   ],
-  "scores": {}
+  "scores": {
+    "train": {
+      "cases": 25,
+      "cases_passed": 18,
+      "mean_score": 0.813,
+      "repeats": 3,
+      "errors": 0,
+      "input_tokens": 711510,
+      "output_tokens": 89548,
+      "result_path": "/home/user/wt2/run/evals/results/20261226-140649_v004_train.json",
+      "key": "788862bf61c80cd6"
+    }
+  },
+  "decision": "Not clearly better: pass rate +0.040, 95% interval -0.080 to +0.173.",
+  "parent_score": 0.773,
+  "score": 0.813,
+  "interval": [
+    -0.08,
+    0.17333333333333337
+  ]
 }
