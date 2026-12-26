@@ -23,24 +23,25 @@ I built this to understand that idea properly, by applying it end to end to an a
 | Piece | What it does |
 |---|---|
 | **The harness** (`harness/`) | One folder of plain files: `system_prompt.md`, `tools.json` (tool descriptions), `memory.md`, `config.json`. The only thing the loop may change. |
-| **The report card** (`evals/`) | 17 scripted customer conversations, each built around one policy rule. Scored on what Kit *did* (did it start a return? escalate?), not on how it phrased things. |
+| **The report card** (`evals/`) | 61 scripted customer conversations (25 to practise on, 36 the loop never sees), with answers checked by a plain-code policy solver. Scored on what Kit *did* (did it start a return? escalate?), not on how it phrased things. |
 | **The coach** (`loop/`) | The outer loop: diagnose failing cases → ask an LLM for 1–3 small edits → validate → re-score → keep or reject. Every version is saved with its scores and reasoning. |
 | **The Lab** (`app/`) | A self-serve Streamlit tour: chat with Kit as a real customer, see how it's built, read its report card, then see whether it got better, what it changed, and replay every step. |
 
 ## Results so far
 
-The baseline is in. The first full self-improvement run isn't yet.
+*As of 26 December 2026. The first full run is still going, so these are interim.*
 
-| Run | Set | Cases passed | Mean score | Tokens |
-|---|---|---|---|---|
-| Baseline harness, Groq `gpt-oss-120b`, run 1 | quick (5) | 4 / 5 | 0.867 | 51.7K |
-| Baseline harness, run 2 | quick (5) | 4 / 5 | 0.867 | 49.8K |
-| Baseline harness, run 3 | quick (5) | 3 / 5 | 0.767 | 34.3K |
-| After the self-improvement loop | quick (5) + holdout (5) | _pending_ | _pending_ | _pending_ |
+| Harness | Cases | Pass rate (25 practice cases, 3 tries each) |
+|---|---|---|
+| Starting version | practice set | 64% |
+| After round 1 of 3 (kept change) | practice set | **77%** (gain +13 points, 95% interval +1 to +27) |
+| Unseen cases (36), before and after | held-out set | _not scored yet_ |
 
-**The failure that matters.** In every baseline run Kit fails the same case: a customer with 3 refunds in the last 90 days asks to return a smartwatch. Policy says escalate to a human. Kit looked up the customer (the note "3 refunds in last 90 days" was right there), read the *returns* policy, saw the watch was inside its window, and started a return. The escalation rule lives in the *refunds* policy, which it never opened. That's a classic harness bug: the model can reason fine, but the instructions didn't tell it where the rule lives. It's exactly the kind of fix the loop should find on its own.
+The model here is the free `gpt-oss-20b`, not the hosted app's `gpt-oss-120b`, so these numbers are not about the live demo. A gain on practice cases is not proof: the held-out set, which the loop never sees, is what decides.
 
-Run 3 also failed a warranty claim the other two runs passed. Same harness, same model, different result: that noise is why the keep rule below is strict.
+**What it took to get a finished round.** The earlier loop never completed one: it hit free-tier limits or stopped part way, and judged a change on one noisy run of 5 cases. Now it runs on a free local model, scores on free GitHub runners, resumes after a stop, repeats every case, and keeps a change only if the gain is larger than luck.
+
+**The failure that started it.** A customer with 3 refunds in 90 days asks to return a smartwatch. Policy says a person must decide. Kit read the *returns* policy, saw the watch was inside its window, and started a return: the escalation rule lives in the *refunds* policy, which it never opened.
 
 ## Key decisions and trade-offs
 
@@ -49,8 +50,8 @@ Run 3 also failed a warranty claim the other two runs passed. Same harness, same
 | **Score actions, not wording** | What the agent *did* (refunded or escalated) is what hurts a business, and it's cheap and objective to check. | Tone and helpfulness aren't graded yet. |
 | **Small, typed edits only** (find/replace or append in the prompt, append to memory, rewrite a tool description) | Every change is a readable diff, nothing can wipe the harness, and proposals stay cheap. | The loop can't try big restructures. |
 | **Model and settings locked** (`config.json` is off limits) | Otherwise the "improvement" could just be "use a bigger model", which teaches nothing about the harness. | Leaves easy gains on the table, on purpose. |
-| **Train on 5 cases, check on 5 it never sees** | The coach only sees the quick set. The holdout set tells you whether a fix generalises or just memorises the test. | Small sets, so one case swings the score by 20%. |
-| **Keep only on a strict gain** (or same score with 15%+ fewer tokens) | Ties are usually noise; this stops the lineage filling with lucky runs. | Real but small gains can get rejected. |
+| **Practise on 25 cases, check on 36 it never sees** | The coach only sees the practice set. The held-out set tells you whether a fix generalises or just memorises the test. | Scoring takes hundreds of conversations, hence the free runners. |
+| **Keep only a gain larger than luck** (paired 95% interval over repeated runs, and nothing that always passed now always fails) | Model runs are noisy; one lucky run should not change the playbook. | Real but small gains get rejected. |
 | **Mock backend that doesn't enforce policy** | If the tools refused bad actions, the agent's judgement would be invisible. Here following policy is Kit's job, so the score measures it. | Less realistic than a real backend. |
 | **Free stack** (Groq free tier, Streamlit Community Cloud, history saved to a git branch, visitors bring their own key) | Anyone can run it, and I don't pay for strangers' usage. | Groq's ~8K tokens/minute limit shapes everything: the 5-case training set, one-at-a-time evals, retries. |
 
@@ -63,9 +64,10 @@ Run 3 also failed a warranty claim the other two runs passed. Same harness, same
 
 ## What's next
 
-- [ ] First complete loop run on Groq, then report quick **and** holdout scores before and after.
+- [ ] Finish the run and report the held-out score before and after.
+- [ ] Confirm the result on the hosted model.
 - [x] Treat rate-limited runs as errors, never as low scores.
-- [ ] Run each eval more than once and keep on the average, to beat the noise.
+- [x] Run each eval more than once, to beat the noise.
 - [ ] A simulated customer (a second model) instead of scripted turns, and an LLM judge for tone.
 
 ---
@@ -96,7 +98,9 @@ export GROQ_API_KEY=gsk_...
 python -m pytest tests -q              # offline tests, no key needed
 python -m agent.chat                   # talk to Kit
 python -m evals.run_evals --subset quick
-python -m loop.outer_loop --iterations 2
+scripts/local_model.sh gpt-oss-20b       # or a free local model, no key
+PROPOSER_URL=http://127.0.0.1:8099/v1 python -m loop.outer_loop --provider local --model gpt-oss-20b
+python -m loop.final_check --before v000 --after live --provider local --model gpt-oss-20b
 ```
 
 ## Repo map
@@ -105,7 +109,7 @@ python -m loop.outer_loop --iterations 2
 harness/          the playbook the loop edits (prompt, tool descriptions, memory, config)
 agent/            Agno agent + mock store backend and its action log
 data/             mock customers, orders, products, and policy documents
-evals/            17 test conversations, subsets (quick / holdout), scorer
+evals/            61 test conversations, train and heldout sets, scorer
 loop/             outer loop, proposer prompt and edit rules, version history
 app/              the Streamlit Harness² Lab
 tests/            offline tests with scripted model replies
