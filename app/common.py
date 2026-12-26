@@ -23,6 +23,7 @@ from loop import versions as V  # noqa: E402
 RESULTS = ROOT / "evals" / "results"
 CASES = ROOT / "evals" / "cases.jsonl"
 SUBSETS = json.loads((ROOT / "evals" / "subsets.json").read_text())
+SET_NAMES = [k for k in SUBSETS if not k.startswith("_")] + ["all"]
 
 # Chart colours (validated reference palette) and reserved status colours.
 BLUE, ORANGE, AQUA, VIOLET = "#257de0", "#f47230", "#00b894", "#6a4ce2"
@@ -63,7 +64,7 @@ def groq_key_sidebar():
         st.divider()
         seen = st.session_state.get("visited", set())
         st.caption(f"Tour progress: **{len(seen)}/4** steps visited")
-        live = V.live_version() if V.HISTORY.exists() else "v000"
+        live = V.live_version(V.HISTORY) if V.HISTORY.exists() else "v000"
         st.caption(f"Kit's playbook version: **{live}**  \nModel: `{load_harness().config['model']}`")
         import persist
         st.caption(persist.describe())
@@ -122,6 +123,44 @@ def proposer_llm():
     return lambda system, user: call_llm(system, user, client=client)
 
 
+def model_of(summary: dict) -> str:
+    return summary.get("model") or "unknown model"
+
+
+def by_case(results: list[dict]) -> dict:
+    """{case id: its results}. A repeated run has one result per case and repeat; an old run has one per case."""
+    out = {}
+    for r in results:
+        out.setdefault(r["id"], []).append(r)
+    return out
+
+
+def case_shares(results: list[dict]) -> dict:
+    """{case id: share of its repeats that passed every check}."""
+    return {cid: sum(bool(r["all_passed"]) for r in reps) / len(reps) for cid, reps in by_case(results).items()}
+
+
+def pass_rate(results: list[dict]) -> float:
+    """The score: share of cases fully passed, averaged over repeats."""
+    shares = case_shares(results)
+    return sum(shares.values()) / len(shares) if shares else 0.0
+
+
+def points(x: float) -> str:
+    return "0" if round(x * 100) == 0 else f"{x * 100:+.0f}"
+
+
+def difference_words(diff: float, low: float, high: float) -> str:
+    """A change in pass rate and its 95% interval, for someone who has never heard of either."""
+    text = (f"Change: **{points(diff)} points**. Margin of error: with this few test cases, the true change could "
+            f"plausibly be anywhere from **{points(low)} to {points(high)} points** (a 95% interval). ")
+    if low > 0:
+        return text + "The whole range is above zero, so this is a real improvement, not luck."
+    if high < 0:
+        return text + "The whole range is below zero, so this is a real step backwards."
+    return text + "The range includes zero, so **this could easily be chance**."
+
+
 def load_cases() -> list[dict]:
     return [json.loads(l) for l in CASES.read_text().splitlines() if l.strip()]
 
@@ -147,7 +186,7 @@ def load_results() -> list[dict]:
 
 def versions() -> list[dict]:
     """Every harness version. Scores from errored or zero-token evals are dropped (see run_is_usable)."""
-    out = V.list_versions()
+    out = V.list_versions(V.HISTORY)
     for m in out:
         m["scores"] = {k: v for k, v in (m.get("scores") or {}).items() if run_is_usable(v)}
     return out

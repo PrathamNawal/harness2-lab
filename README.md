@@ -25,7 +25,7 @@ I built this to understand that idea properly, by applying it end to end to an a
 | **The harness** (`harness/`) | One folder of plain files: `system_prompt.md`, `tools.json` (tool descriptions), `memory.md`, `config.json`. The only thing the loop may change. |
 | **The report card** (`evals/`) | 17 scripted customer conversations, each built around one policy rule. Scored on what Kit *did* (did it start a return? escalate?), not on how it phrased things. |
 | **The coach** (`loop/`) | The outer loop: diagnose failing cases → ask an LLM for 1–3 small edits → validate → re-score → keep or reject. Every version is saved with its scores and reasoning. |
-| **The Lab** (`app/`) | A self-serve Streamlit tour: chat with Kit as a real customer, see how it's built, read its report card, then watch (or replay) it improve itself. |
+| **The Lab** (`app/`) | A self-serve Streamlit tour: chat with Kit as a real customer, see how it's built, read its report card, then see whether it got better, what it changed, and replay every step. |
 
 ## Results so far
 
@@ -69,6 +69,16 @@ Run 3 also failed a warranty claim the other two runs passed. Same harness, same
 - [ ] A simulated customer (a second model) instead of scripted turns, and an LLM judge for tone.
 
 ---
+
+## What the app shows
+
+- **Self-improvement, "What happened":** for any loop run, the score before and after on cases the loop never saw, with the margin of error in plain words; every idea tried, kept or rejected, and why; and the exact text that changed in Kit's playbook. It says "no improvement found" when that is the result, and for a paused run it shows how to continue it (a command, or a button for the owner).
+- **Report card:** handles cases run several times, charts one model at a time, and warns before comparing runs of different models.
+- Runs saved by the earlier version of the loop (the `lab-history` branch) still open; they have no before/after check, and the page says so.
+
+## Checks
+
+Every pull request runs all offline tests on a free GitHub runner ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), with no API keys and the exact package versions in `.github/constraints.txt`. `tests/test_app.py` renders every page with Streamlit's `AppTest` on made-up run files.
 
 ## Run it yourself
 
