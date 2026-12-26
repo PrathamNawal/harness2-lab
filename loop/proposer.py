@@ -211,7 +211,8 @@ def forbidden_terms(data: Path = DATA) -> list[str]:
         terms |= {p["sku"], p["name"], " ".join(words[-2:])}
         # the everyday noun too ("Webcam", "Sweater"), not words any policy rule might use ("Set", "Cover")
         terms |= {w for w in words[1:] if len(w) >= 5 and w.isalpha() and w.lower() not in ("cover", "power", "queen")}
-    return sorted((t for t in terms if len(t) >= 3), key=len, reverse=True)
+    everyday = {"grace", "stand", "print", "board", "holder", "digital", "portable"}   # words a policy rule may need
+    return sorted((t for t in terms if len(t) >= 3 and t.lower() not in everyday), key=len, reverse=True)
 
 
 def _count(term: str, text: str) -> int:
