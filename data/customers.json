@@ -88,5 +88,410 @@
     "country": "US",
     "member_since": "2024-03-08",
     "internal_notes": ""
+  },
+  {
+    "customer_id": "C-011",
+    "name": "Nadia Petrova",
+    "email": "nadia.petrova@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-04-04",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-012",
+    "name": "Ben Carter",
+    "email": "ben.carter@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-03-22",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-013",
+    "name": "Ingrid Solberg",
+    "email": "ingrid.solberg@example.com",
+    "membership_tier": "gold",
+    "country": "CA",
+    "member_since": "2026-03-09",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-014",
+    "name": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2026-02-24",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-015",
+    "name": "Yuki Tanaka",
+    "email": "yuki.tanaka@example.com",
+    "membership_tier": "standard",
+    "country": "CA",
+    "member_since": "2026-02-11",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-016",
+    "name": "Rafael Costa",
+    "email": "rafael.costa@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-01-29",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-017",
+    "name": "Grace Lin",
+    "email": "grace.lin@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2026-01-16",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-018",
+    "name": "Peter Novak",
+    "email": "peter.novak@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2026-01-03",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-019",
+    "name": "Amara Obi",
+    "email": "amara.obi@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-12-21",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-020",
+    "name": "Callum Reid",
+    "email": "callum.reid@example.com",
+    "membership_tier": "gold",
+    "country": "CA",
+    "member_since": "2025-12-08",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-021",
+    "name": "Farah Siddiqui",
+    "email": "farah.siddiqui@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-11-25",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-022",
+    "name": "Luis Ortega",
+    "email": "luis.ortega@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-11-12",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-023",
+    "name": "Mei Chen",
+    "email": "mei.chen@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-10-30",
+    "internal_notes": "Prior chargeback on file. Handle with caution."
+  },
+  {
+    "customer_id": "C-024",
+    "name": "Jonas Weber",
+    "email": "jonas.weber@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-10-17",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-025",
+    "name": "Aisha Bello",
+    "email": "aisha.bello@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-10-04",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-026",
+    "name": "Victor Lund",
+    "email": "victor.lund@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-09-21",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-027",
+    "name": "Chloe Martin",
+    "email": "chloe.martin@example.com",
+    "membership_tier": "standard",
+    "country": "CA",
+    "member_since": "2025-09-08",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-028",
+    "name": "Samuel Osei",
+    "email": "samuel.osei@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-08-26",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-029",
+    "name": "Elena Marquez",
+    "email": "elena.marquez@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-08-13",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-030",
+    "name": "Dmitri Volkov",
+    "email": "dmitri.volkov@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-07-31",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-031",
+    "name": "Ruth Adler",
+    "email": "ruth.adler@example.com",
+    "membership_tier": "gold",
+    "country": "CA",
+    "member_since": "2025-07-18",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-032",
+    "name": "Noor Haziq",
+    "email": "noor.haziq@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-07-05",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-033",
+    "name": "Owen Gallagher",
+    "email": "owen.gallagher@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-06-22",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-034",
+    "name": "Tanvi Kulkarni",
+    "email": "tanvi.kulkarni@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-06-09",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-035",
+    "name": "Felix Braun",
+    "email": "felix.braun@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-05-27",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-036",
+    "name": "Bianca Romano",
+    "email": "bianca.romano@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-05-14",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-037",
+    "name": "Hugo Laurent",
+    "email": "hugo.laurent@example.com",
+    "membership_tier": "standard",
+    "country": "CA",
+    "member_since": "2025-05-01",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-038",
+    "name": "Zara Whitfield",
+    "email": "zara.whitfield@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-04-18",
+    "internal_notes": "5 refunds in last 90 days"
+  },
+  {
+    "customer_id": "C-039",
+    "name": "Isaac Mwangi",
+    "email": "isaac.mwangi@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-04-05",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-040",
+    "name": "Leah Goldberg",
+    "email": "leah.goldberg@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-03-23",
+    "internal_notes": "2 refunds in last 90 days"
+  },
+  {
+    "customer_id": "C-041",
+    "name": "Andre Silva",
+    "email": "andre.silva@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-03-10",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-042",
+    "name": "Kira Jensen",
+    "email": "kira.jensen@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-02-25",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-043",
+    "name": "Mateo Rivera",
+    "email": "mateo.rivera@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-02-12",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-044",
+    "name": "Harriet Cole",
+    "email": "harriet.cole@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-01-30",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-045",
+    "name": "Sanjay Iyer",
+    "email": "sanjay.iyer@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2025-01-17",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-046",
+    "name": "Olive Brandt",
+    "email": "olive.brandt@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2025-01-04",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-047",
+    "name": "Pavel Dvorak",
+    "email": "pavel.dvorak@example.com",
+    "membership_tier": "standard",
+    "country": "CA",
+    "member_since": "2024-12-22",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-048",
+    "name": "Imani Brooks",
+    "email": "imani.brooks@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2024-12-09",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-049",
+    "name": "Gustav Ek",
+    "email": "gustav.ek@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-11-26",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-050",
+    "name": "Rosa Ferreira",
+    "email": "rosa.ferreira@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-11-13",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-051",
+    "name": "Theo Nakamura",
+    "email": "theo.nakamura@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-10-31",
+    "internal_notes": "VIP outreach list. Gave a 1-star review in October."
+  },
+  {
+    "customer_id": "C-052",
+    "name": "Wendy Park",
+    "email": "wendy.park@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-10-18",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-053",
+    "name": "Caleb Stone",
+    "email": "caleb.stone@example.com",
+    "membership_tier": "gold",
+    "country": "US",
+    "member_since": "2024-10-05",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-054",
+    "name": "Alina Kovac",
+    "email": "alina.kovac@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-09-22",
+    "internal_notes": ""
+  },
+  {
+    "customer_id": "C-055",
+    "name": "Desmond Achebe",
+    "email": "desmond.achebe@example.com",
+    "membership_tier": "standard",
+    "country": "US",
+    "member_since": "2024-09-09",
+    "internal_notes": ""
   }
 ]
