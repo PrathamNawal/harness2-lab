@@ -14,7 +14,7 @@ version so far. Rejected ones stay in the history so you can see what was tried.
 
 import difflib
 import json
-import shutil
+import os
 import time
 from pathlib import Path
 
@@ -33,7 +33,14 @@ def write_files(folder: Path, files: dict):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (folder / name).write_text(text)
+        _write(folder / name, text)
+
+
+def _write(path: Path, text: str):
+    """Replace a file in one step, so a killed run never leaves half a file."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
 
 
 def set_name(files: dict, name: str) -> dict:
@@ -48,7 +55,8 @@ def load_meta(vid: str, history: Path = HISTORY) -> dict:
 
 
 def save_meta(meta: dict, history: Path = HISTORY):
-    (Path(history) / meta["id"] / "meta.json").write_text(json.dumps(meta, indent=2))
+    (Path(history) / meta["id"]).mkdir(parents=True, exist_ok=True)
+    _write(Path(history) / meta["id"] / "meta.json", json.dumps(meta, indent=2))
 
 
 def list_versions(history: Path = HISTORY) -> list[dict]:
@@ -87,7 +95,7 @@ def promote(vid: str, live: Path = LIVE, history: Path = HISTORY):
     for f in FILES:
         src = Path(history) / vid / f
         if src.exists():
-            shutil.copy(src, Path(live) / f)
+            _write(Path(live) / f, src.read_text())
 
 
 def diff(old: dict, new: dict) -> list[dict]:

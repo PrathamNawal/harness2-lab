@@ -5,3 +5,5 @@ plotly>=5.20
 pandas>=2.0
 # only needed for "provider": "anthropic"
 anthropic>=2.16
+# for "provider": "local" (any OpenAI-compatible server)
+openai>=1.50

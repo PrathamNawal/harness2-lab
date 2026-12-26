@@ -11,8 +11,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import (agent_model_factory, can_write, run_is_usable, versions, AQUA, BAD, BLUE, CHECK_WORDS, GOOD, MUTED, ORANGE, SUBSETS, VIOLET, explain, harness_choices,
-                    has_key, load_cases, load_results)
+                    has_key, load_cases, load_results, SET_NAMES, by_case, case_shares, difference_words, model_of, pass_rate)
 from agent.harness import load_harness
+from evals import stats
 from evals.run_evals import DailyLimitReached, evaluate
 from evals.run_evals import load_cases as eval_cases
 
@@ -22,8 +23,8 @@ PAGE = "views/evals.py"
 step_bar(PAGE)
 st.title("📊 Kit's report card (the evals)")
 explain("An <b>eval case</b> is a scripted customer conversation plus <b>checks</b> on what the agent did. "
-        "A case's score is the share of its checks that passed; a run's score is the mean over its cases. "
-        "This score is the only signal the self-improvement loop optimises, so how it's defined decides what 'better' means.")
+        "A run's <b>pass rate</b> is the share of cases that passed every check, averaged over repeats when each case was "
+        "run several times. The self-improvement loop optimises this, so how it's defined decides what 'better' means.")
 
 def _thread_safe(fn):
     """Let a progress callback draw even when it is called from a worker thread.
@@ -51,15 +52,23 @@ st.markdown("#### 📋 Latest grades")
 if runs:
     latest = {}
     for r in runs:
-        latest[r["summary"]["subset"]] = r
-    cols = st.columns(max(1, min(3, len(latest))))
-    for col, (sub_name, r) in zip(cols, list(latest.items())[-3:]):
-        s_ = r["summary"]
-        col.metric(f"{sub_name} set · playbook {s_['harness']}", f"{s_['cases_passed']}/{s_['cases']} passed",
-                   f"mean score {s_['mean_score']:.2f}", delta_color="off")
-        fails = [x for x in r["results"] if not x["all_passed"]]
-        for x in fails[:4]:
-            col.markdown(f"❌ **{x['id']}** — {x['description']}")
+        key = (model_of(r["summary"]), r["summary"]["subset"])
+        latest.pop(key, None)  # keep the newest last
+        latest[key] = r
+    shown = list(latest.items())[-3:]
+    if len({m for (m, _), _r in shown}) > 1:
+        st.warning("These grades come from **different models**. Each card names its model; only compare cards of the same one.")
+    cols = st.columns(len(shown))
+    for col, ((model, sub_name), r) in zip(cols, shown):
+        shares = case_shares(r["results"])
+        reps = len(r["results"]) // max(1, len(shares))
+        col.metric(f"{sub_name} set · playbook {r['summary']['harness']}", f"{pass_rate(r['results']):.0%} passed",
+                   f"{len(shares)} cases" + (f" × {reps} repeats" if reps > 1 else ""), delta_color="off")
+        col.caption(f"model `{model}`")
+        fails = [(cid, x) for cid, x in by_case(r["results"]).items() if shares[cid] < 1]
+        for cid, x in fails[:4]:
+            often = f" (failed {sum(not y['all_passed'] for y in x)} of {len(x)} tries)" if len(x) > 1 else ""
+            col.markdown(f"❌ **{cid}** — {x[0]['description']}{often}")
         if not fails:
             col.markdown("✅ Every situation passed.")
     st.caption("Each ❌ is a situation Kit gets wrong. Those are exactly what the self-improvement loop (Step 4) tries to fix. "
@@ -79,12 +88,12 @@ with tab_def:
 
     st.markdown("#### The cases")
     def groups(cid):
-        return ", ".join(g for g in ("quick", "holdout") if cid in SUBSETS[g]) or "full only"
+        return ", ".join(g for g in SET_NAMES[:-1] if cid in SUBSETS[g]) or "full only"
     st.dataframe([{"id": c["id"], "scenario": c["description"], "sets": groups(c["id"]),
                    "checks": sum(len(v) for v in c["checks"].values()), "turns": len(c["turns"])} for c in cases],
                  width="stretch", hide_index=True)
-    st.caption("quick = what the loop trains on · holdout = never shown to the loop, used to check that gains generalise · "
-               "the full set (all 17) includes both plus 7 more.")
+    st.caption("The loop may learn from its practice set (train, or quick in older runs). Held-out sets (heldout, holdout) are "
+               "never shown to it and check that a gain generalises. all = every case.")
 
     cid = st.selectbox("Open a case", [c["id"] for c in cases])
     case = next(c for c in cases if c["id"] == cid)
@@ -101,10 +110,12 @@ with tab_def:
             for it in items:
                 st.markdown(f"- **{CHECK_WORDS[kind][0]}:** `{json.dumps(it) if isinstance(it, dict) else it}`")
         st.markdown("**How it scored in each saved run**")
-        hist = [(r["summary"]["harness"], r["summary"]["started_at"], x) for r in runs for x in r["results"] if x["id"] == cid]
+        hist = [(r["summary"], reps[cid]) for r in runs for reps in [by_case(r["results"])] if cid in reps]
         if hist:
-            for h, t, x in hist[-8:]:
-                st.markdown(f"{'✅' if x['all_passed'] else '❌'} `{h}` · {t} · {x['score']:.2f}")
+            for h, x in hist[-8:]:
+                ok = sum(bool(y["all_passed"]) for y in x)
+                mark = "✅" if ok == len(x) else "❌" if ok == 0 else "🟡"
+                st.markdown(f"{mark} `{h['harness']}` · `{model_of(h)}` · {h['started_at']} · passed {ok} of {len(x)}")
         else:
             st.caption("Not run yet.")
     with st.expander("Raw JSON of this case (evals/cases.jsonl)"):
@@ -116,69 +127,79 @@ with tab_charts:
         st.info("No eval runs saved yet. Run one in the **Run evals** tab, or start the loop in section 3. "
                 "Every run lands in `evals/results/` and shows up here.")
     else:
-        df = pd.DataFrame([{**r["summary"], "file": r["file"],
-                            "tokens": r["summary"]["input_tokens"] + r["summary"]["output_tokens"]} for r in runs])
-        df["when"] = pd.to_datetime(df["started_at"], errors="coerce")
-        df["run #"] = range(1, len(df) + 1)
+        df = pd.DataFrame([{**r["summary"], "file": r["file"], "model": model_of(r["summary"]),
+                            "pass rate": pass_rate(r["results"]), "cases": len(case_shares(r["results"])),
+                            "tokens": r["summary"].get("input_tokens", 0) + r["summary"].get("output_tokens", 0)} for r in runs])
+        models = list(dict.fromkeys(df["model"]))
+        model = models[-1]
+        if len(models) > 1:
+            model = st.selectbox("Model", models, index=len(models) - 1,
+                                 help="Different models score differently with the same playbook, so charts show one at a time.")
+            st.warning(f"Charts show only runs of `{model}`. {(df['model'] != model).sum()} run(s) of other models are left out.")
+        else:
+            st.caption(f"All saved runs used the model `{model}`.")
+        df = df[df["model"] == model]
         subs = sorted(df["subset"].unique())
         sub = st.radio("Eval set", subs, index=subs.index("quick") if "quick" in subs else 0, horizontal=True,
                        help="Only compare scores on the same set of cases.")
         d = df[df["subset"] == sub].copy()
         d["run #"] = range(1, len(d) + 1)
+        chosen = [r for r in runs if model_of(r["summary"]) == model and r["summary"]["subset"] == sub]
 
         k1, k2, k3, k4 = st.columns(4)
-        best = d.loc[d["mean_score"].idxmax()]
+        best = d.loc[d["pass rate"].idxmax()]
+        first, last = d.iloc[0]["pass rate"], d.iloc[-1]["pass rate"]
         k1.metric("Runs on this set", len(d))
-        k2.metric("Best mean score", f"{best['mean_score']:.3f}", help=f"harness {best['harness']}")
-        k3.metric("First → latest", f"{d.iloc[-1]['mean_score']:.3f}", f"{d.iloc[-1]['mean_score'] - d.iloc[0]['mean_score']:+.3f}")
-        k4.metric("Cases fully passed (latest)", f"{int(d.iloc[-1]['cases_passed'])}/{int(d.iloc[-1]['cases'])}")
+        k2.metric("Best pass rate", f"{best['pass rate']:.0%}", help=f"playbook {best['harness']}")
+        k3.metric("Latest pass rate", f"{last:.0%}", f"{(last - first) * 100:+.0f} points since first", delta_color="off")
+        k4.metric("Cases in the set", int(d.iloc[-1]["cases"]))
 
         # 1. score over runs, coloured by what kind of run it was
         kind_color = {"loop-baseline": BLUE, "loop-candidate": ORANGE, "manual": AQUA}
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=d["run #"], y=d["mean_score"], mode="lines", line=dict(color="#c8ccd4", width=2),
+        fig.add_trace(go.Scatter(x=d["run #"], y=d["pass rate"], mode="lines", line=dict(color="#c8ccd4", width=2),
                                  hoverinfo="skip", showlegend=False))
         for kind, g in d.groupby("kind"):
-            fig.add_trace(go.Scatter(x=g["run #"], y=g["mean_score"], mode="markers+text", name=kind,
+            fig.add_trace(go.Scatter(x=g["run #"], y=g["pass rate"], mode="markers+text", name=kind,
                                      marker=dict(size=12, color=kind_color.get(kind, VIOLET), line=dict(color="white", width=2)),
                                      text=g["harness"], textposition="top center", textfont=dict(size=10, color="#444"),
-                                     customdata=g[["harness", "cases_passed", "cases", "started_at"]],
-                                     hovertemplate="run %{x} · %{customdata[0]}<br>mean %{y:.3f} · %{customdata[1]}/%{customdata[2]} passed<br>%{customdata[3]}<extra></extra>"))
-        fig.update_layout(title="Mean score of every eval run (labels = harness version)", height=360, plot_bgcolor="white",
-                          yaxis=dict(range=[0, 1.08], title="mean score", gridcolor="#eee"), xaxis=dict(title="run", dtick=1),
+                                     customdata=g[["harness", "cases", "started_at"]],
+                                     hovertemplate="run %{x} · %{customdata[0]}<br>passed %{y:.0%} of %{customdata[1]} cases<br>%{customdata[2]}<extra></extra>"))
+        fig.update_layout(title="Pass rate of every run (labels = playbook version)", height=360, plot_bgcolor="white",
+                          yaxis=dict(range=[0, 1.08], title="pass rate", tickformat=".0%", gridcolor="#eee"), xaxis=dict(title="run", dtick=1),
                           margin=dict(l=10, r=10, t=40, b=10), legend=dict(orientation="h", y=-0.2))
         st.plotly_chart(fig, width="stretch")
         st.caption("blue = a version's first score in a loop run · orange = a candidate the loop tested · aqua = a run you started by hand.")
 
         # 2. best score per harness version
-        per_v = d.groupby("harness", sort=False)["mean_score"].max().reset_index()
+        per_v = d.groupby("harness", sort=False)["pass rate"].max().reset_index()
         status = {m["id"]: m["status"] for m in versions()}
         per_v["status"] = per_v["harness"].map(lambda v: status.get(v, "other"))
-        fig2 = px.bar(per_v, x="harness", y="mean_score", color="status", text=per_v["mean_score"].map(lambda v: f"{v:.2f}"),
+        fig2 = px.bar(per_v, x="harness", y="pass rate", color="status", text=per_v["pass rate"].map(lambda v: f"{v:.0%}"),
                       color_discrete_map={"baseline": BLUE, "accepted": GOOD, "rejected": MUTED, "other": VIOLET})
-        fig2.update_traces(width=0.5, hovertemplate="%{x}: best mean %{y:.3f}<extra></extra>")
-        fig2.update_layout(title="Best score per harness version", height=300, plot_bgcolor="white",
-                           yaxis=dict(range=[0, 1.1], title="mean score", gridcolor="#eee"), margin=dict(l=10, r=10, t=40, b=10))
+        fig2.update_traces(width=0.5, hovertemplate="%{x}: best pass rate %{y:.0%}<extra></extra>")
+        fig2.update_layout(title="Best pass rate per playbook version", height=300, plot_bgcolor="white",
+                           yaxis=dict(range=[0, 1.1], title="pass rate", tickformat=".0%", gridcolor="#eee"), margin=dict(l=10, r=10, t=40, b=10))
         st.plotly_chart(fig2, width="stretch")
         st.caption("blue = baseline · green = kept by the loop · grey = rejected by the loop (it stays in history).")
 
         # 3. heatmap: which cases pass in which run
         rows = {}
         labels = []
-        for r in [r for r in runs if r["summary"]["subset"] == sub]:
-            lab = f"{r['summary']['harness']} · {r['summary']['started_at'][5:16]}"
+        for r in chosen:
+            lab = f"{r['summary']['harness']} · {r['summary']['started_at'][5:]}"
             labels.append(lab)
-            for x in r["results"]:
-                rows.setdefault(x["id"], {})[lab] = x["score"]
+            for cid, share in case_shares(r["results"]).items():
+                rows.setdefault(cid, {})[lab] = share
         hm = pd.DataFrame(rows).T.reindex(columns=labels)
         fig3 = go.Figure(go.Heatmap(z=hm.values, x=hm.columns, y=hm.index, zmin=0, zmax=1,
                                     colorscale=[[0, "#f28b8b"], [0.5, "#f7d77a"], [1, "#2f9e44"]], xgap=2, ygap=2,
-                                    colorbar=dict(title="case score"),
-                                    hovertemplate="%{y}<br>%{x}<br>score %{z:.2f}<extra></extra>"))
+                                    colorbar=dict(title="share passed", tickformat=".0%"),
+                                    hovertemplate="%{y}<br>%{x}<br>passed %{z:.0%} of tries<extra></extra>"))
         fig3.update_layout(title="Which cases pass, run by run", height=120 + 28 * len(hm), plot_bgcolor="white",
                            margin=dict(l=10, r=10, t=40, b=10), xaxis=dict(tickangle=-30))
         st.plotly_chart(fig3, width="stretch")
-        st.caption("Green = all checks passed, red = none. Read across a row to see a case get fixed (or broken) as the harness changes.")
+        st.caption("Green = passed every time, red = never, amber = sometimes. Read across a row to see a case get fixed (or broken) as the harness changes.")
 
         # 4. tokens
         fig4 = px.bar(d, x="run #", y="tokens", hover_data=["harness"])
@@ -187,15 +208,15 @@ with tab_charts:
                            yaxis=dict(gridcolor="#eee"), margin=dict(l=10, r=10, t=40, b=10))
         st.plotly_chart(fig4, width="stretch")
         with st.expander("Table view"):
-            st.dataframe(d[["run #", "started_at", "harness", "kind", "cases_passed", "cases", "mean_score", "tokens", "errors", "file"]],
+            st.dataframe(d[["run #", "started_at", "harness", "model", "kind", "pass rate", "cases", "tokens", "file"]],
                          width="stretch", hide_index=True)
 
 # ---------------------------------------------------------------- run
 with tab_run:
-    st.markdown("Score any harness version on any set of cases. Use **holdout** after a loop run to check the gain is real.")
+    st.markdown("Score any harness version on any set of cases. Use a **held-out** set after a loop run to check the gain is real.")
     ch = harness_choices()
     label = st.selectbox("Harness", list(ch))
-    sub = st.selectbox("Cases", ["quick", "holdout", "all"], key="run-sub")
+    sub = st.selectbox("Cases", SET_NAMES, key="run-sub")
     todo = eval_cases(subset=sub)
     st.caption(f"{len(todo)} cases, run one at a time to respect Groq's free limits.")
     if not has_key():
@@ -236,13 +257,42 @@ with tab_detail:
     if not runs:
         st.info("No runs yet.")
     else:
-        pick = st.selectbox("Run", [r["file"] for r in reversed(runs)])
-        r = next(x for x in runs if x["file"] == pick)
+        by_file = {r["file"]: r for r in runs}
+        name = {f: f"{r['summary']['harness']} · {r['summary']['subset']} · {model_of(r['summary'])} · {f[:15]}" for f, r in by_file.items()}
+        files = list(reversed(by_file))
+        with st.expander("⚖️ Compare two runs (is the difference real?)"):
+            c1, c2 = st.columns(2)
+            after = c2.selectbox("After", files, format_func=name.get, key="cmp-after")
+            a_run = by_file[after]
+            kin = lambda f: (by_file[f]["summary"]["subset"], model_of(by_file[f]["summary"]))
+            others = sorted((f for f in files if f != after), key=lambda f: kin(f) != kin(after))  # like with like first
+            before = c1.selectbox("Before", others, format_func=name.get, key="cmp-before")
+            if before:
+                b_run = by_file[before]
+                mb, ma = model_of(b_run["summary"]), model_of(a_run["summary"])
+                if ma != mb:
+                    st.warning(f"**Different models** (`{mb}` vs `{ma}`): this difference mixes the model and the playbook.")
+                try:
+                    diff, low, high = stats.paired_diff(stats.outcomes(b_run), stats.outcomes(a_run))
+                    st.markdown(f"Pass rate {pass_rate(b_run['results']):.0%} → {pass_rate(a_run['results']):.0%}. "
+                                + difference_words(diff, low, high))
+                except ValueError as e:
+                    st.info(f"These two can't be compared: {e}")
+
+        pick = st.selectbox("Run", files, format_func=name.get)
+        r = by_file[pick]
         s = r["summary"]
-        st.markdown(f"**{s['harness']}** · {s['subset']} · {s['cases_passed']}/{s['cases']} passed · mean **{s['mean_score']:.3f}** · "
-                    f"{s['input_tokens'] + s['output_tokens']:,} tokens")
-        for x in r["results"]:
-            with st.expander(f"{'✅' if x['all_passed'] else '❌'} {x['id']} · {x['score']:.2f} · {x['description']}"):
+        st.markdown(f"**{s['harness']}** · {s['subset']} · model `{model_of(s)}` · pass rate **{pass_rate(r['results']):.0%}** · "
+                    f"{s.get('input_tokens', 0) + s.get('output_tokens', 0):,} tokens")
+        for cid, reps in by_case(r["results"]).items():
+            ok = sum(bool(y["all_passed"]) for y in reps)
+            mark = "✅" if ok == len(reps) else "❌" if ok == 0 else "🟡"
+            with st.expander(f"{mark} {cid} · passed {ok} of {len(reps)} · {reps[0]['description']}"):
+                k = 0
+                if len(reps) > 1:
+                    k = st.radio("Try", range(len(reps)), horizontal=True, key=f"try-{pick}-{cid}",
+                                 format_func=lambda i: f"{i + 1} {'✅' if reps[i]['all_passed'] else '❌'}")
+                x = reps[k]
                 c1, c2 = st.columns([1.3, 1])
                 with c1:
                     st.markdown("**Transcript**")
