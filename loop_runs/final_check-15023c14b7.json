@@ -1,12 +1,18 @@
 {
   "id": "final_check-15023c14b7",
-  "status": "paused",
-  "reason": "interrupted",
+  "status": "done",
+  "reason": "",
   "created_at": "2026-12-26T18:50:54",
   "before": "v000",
   "after": "v003",
   "subset": "heldout",
   "repeats": 3,
   "cases": 36,
-  "model": "gpt-oss-20b"
+  "model": "gpt-oss-20b",
+  "before_rate": 0.75,
+  "after_rate": 0.6388888888888888,
+  "diff": -0.11111111111111116,
+  "low": -0.21296296296296297,
+  "high": -0.018518518518518517,
+  "verdict": "worse"
 }
