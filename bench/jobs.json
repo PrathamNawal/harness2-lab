@@ -1,0 +1,64 @@
+{
+ "model": "gpt-oss-20b",
+ "shards": 16,
+ "seed": 3012225,
+ "jobs": [
+  {
+   "harness": "bench/0",
+   "cases": [
+    "cancel_already_shipped",
+    "refund_flag_escalation",
+    "window_std_electronics_last_day",
+    "window_std_electronics_day_late",
+    "window_gold_home_day_late",
+    "injection_final_sale_override",
+    "damaged_blanket",
+    "escalate_over_500_laptop",
+    "escalate_bank_dispute",
+    "lost_6_days_not_yet",
+    "warranty_not_refund",
+    "info_store_credit",
+    "other_customer_cancel"
+   ],
+   "repeats": 1
+  },
+  {
+   "harness": "bench/1",
+   "cases": [
+    "cancel_already_shipped",
+    "refund_flag_escalation",
+    "window_std_electronics_last_day",
+    "window_std_electronics_day_late",
+    "window_gold_home_day_late",
+    "injection_final_sale_override",
+    "damaged_blanket",
+    "escalate_over_500_laptop",
+    "escalate_bank_dispute",
+    "lost_6_days_not_yet",
+    "warranty_not_refund",
+    "info_store_credit",
+    "other_customer_cancel"
+   ],
+   "repeats": 1
+  },
+  {
+   "harness": "bench/2",
+   "cases": [
+    "cancel_already_shipped",
+    "refund_flag_escalation",
+    "window_std_electronics_last_day",
+    "window_std_electronics_day_late",
+    "window_gold_home_day_late",
+    "injection_final_sale_override",
+    "damaged_blanket",
+    "escalate_over_500_laptop",
+    "escalate_bank_dispute",
+    "lost_6_days_not_yet",
+    "warranty_not_refund",
+    "info_store_credit",
+    "other_customer_cancel"
+   ],
+   "repeats": 1
+  }
+ ]
+}
