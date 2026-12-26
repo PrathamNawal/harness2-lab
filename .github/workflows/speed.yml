@@ -1,0 +1,18 @@
+name: speed
+on: {push: {branches: [claude/bench-speed]}}
+permissions: {contents: read}
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: {fail-fast: false, matrix: {model: [gpt-oss-20b, qwen-4b, granite-7b]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: lscpu | grep -E "Model name|^CPU\(s\)"; free -g; df -h / | tail -1
+      - run: time scripts/local_model.sh ${{ matrix.model }}
+      - run: |
+          python3 scripts/_probe.py ${{ matrix.model }} "Hi, I'm diego.alvarez@example.com. I'd like a refund for the smartwatch in ORD-10011." | tee out.txt
+          python3 scripts/_probe.py ${{ matrix.model }} "maya.fernandes@example.com here, please return the earbuds from ORD-10001." | tee -a out.txt
+      - if: always()
+        run: |
+          while IFS= read -r l; do echo "::notice::$l"; done < out.txt
