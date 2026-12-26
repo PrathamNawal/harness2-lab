@@ -1,0 +1,79 @@
+name: bench
+
+# Scores harness versions for loop/remote.py on free runners with a free open model. No keys.
+on:
+  push:
+    branches: ["claude/bench-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      model: ${{ steps.p.outputs.model }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          j = json.load(open("bench/jobs.json"))
+          print("shards=" + json.dumps(list(range(1, j["shards"] + 1))))
+          print("model=" + j["model"])
+          PY
+
+  score:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/constraints.txt
+      - run: pip install -q -r requirements.txt openai -c .github/constraints.txt
+      - run: scripts/local_model.sh "$MODEL"
+        env:
+          MODEL: ${{ needs.plan.outputs.model }}
+      - run: python -m evals.bench_shard run ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard/*/*.json
+          retention-days: 3
+
+  join:
+    needs: [plan, score]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/constraints.txt
+      - run: pip install -q -r requirements.txt openai -c .github/constraints.txt
+      - uses: actions/download-artifact@v5
+        with:
+          path: shards
+          pattern: shard-*
+      - run: python -m evals.bench_shard join shards
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bench
+          git commit -qm "Bench results"
+          git push -q origin "HEAD:$GITHUB_REF"
