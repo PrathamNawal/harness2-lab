@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import has_key, load_cases, load_results, owner_passcode
+from common import has_key, load_cases, load_results, owner_passcode, model_of, pass_rate
 from ui import TOUR, badge, product_emoji, products, store_header
 
 store_header("Welcome")
@@ -47,7 +47,7 @@ a, b, c = st.columns(3)
 for col, (em, title, text) in zip((a, b, c), [
     ("💬", "1 · A customer asks", "You play a real customer from the store's records and ask Kit for help. You see every lookup and action Kit takes."),
     ("📊", "2 · Kit gets a report card", f"{len(load_cases())} scripted customers with known right answers grade Kit. Did it refund when it should have escalated? It shows up here."),
-    ("🔁", "3 · Kit rewrites its playbook", "An AI coach reads the failures, edits Kit's playbook, re-grades it, and keeps the edit only if the score goes up."),
+    ("🔁", "3 · Kit rewrites its playbook", "An AI coach reads the failures, suggests edits to Kit's playbook and keeps one only if Kit does better. Then the result is checked on customers the coach never saw."),
 ]):
     col.markdown(f'<div class="kg-card" style="padding:14px"><div class="em">{em}</div><b>{title}</b>'
                  f'<span style="font-size:13.5px;color:#333">{text}</span></div>', unsafe_allow_html=True)
@@ -83,8 +83,8 @@ for i, (col, s) in enumerate(zip(cols, TOUR), 1):
 runs = load_results()
 if runs:
     last = runs[-1]["summary"]
-    st.caption(f"Latest report card: playbook **{last['harness']}** passed {last['cases_passed']}/{last['cases']} "
-               f"situations on the *{last['subset']}* set (mean score {last['mean_score']:.2f}).")
+    st.caption(f"Latest report card: playbook **{last['harness']}** passed {pass_rate(runs[-1]['results']):.0%} of "
+               f"the *{last['subset']}* set (model `{model_of(last)}`).")
 
 st.divider()
 st.markdown("#### ➡️ Start with Step 1 · Help Center")

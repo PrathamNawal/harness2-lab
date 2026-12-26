@@ -23,7 +23,7 @@ TOUR = [
     {"page": "views/evals.py", "title": "Report card", "icon": "📊",
      "goal": "See how Kit is graded, and which situations it still gets wrong."},
     {"page": "views/self_improve.py", "title": "Self-improvement", "icon": "🔁",
-     "goal": "Watch Kit rewrite its own playbook and keep only changes that score better."},
+     "goal": "See whether Kit got better by rewriting its own playbook, and what it changed."},
 ]
 
 CAT_EMOJI = {"electronics": "🎧", "home": "🏠", "apparel": "👕"}
