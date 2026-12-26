@@ -466,5 +466,1208 @@
     "delivered_at": "2025-11-02",
     "payment_method": "card ending 4242",
     "scenario": "Standard member, 396 days old: warranty expired -> no warranty; may offer nothing beyond policy"
+  },
+  {
+    "order_id": "ORD-10018",
+    "customer_id": "C-011",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1006",
+        "name": "Nimbus Noise-Cancelling Headphones",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 149.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 149.0,
+    "shipping_fee": 0.0,
+    "total": 149.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-13",
+    "shipped_at": "2026-11-15",
+    "delivered_at": "2026-11-18",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10019",
+    "customer_id": "C-012",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1010",
+        "name": "Halo Fitness Band",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 59.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 59.0,
+    "shipping_fee": 0.0,
+    "total": 59.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-12",
+    "shipped_at": "2026-11-14",
+    "delivered_at": "2026-11-17",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10020",
+    "customer_id": "C-013",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2010",
+        "name": "Stoneware Dinner Set",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 110.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 110.0,
+    "shipping_fee": 0.0,
+    "total": 110.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-09-28",
+    "shipped_at": "2026-09-30",
+    "delivered_at": "2026-10-03",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10021",
+    "customer_id": "C-014",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2008",
+        "name": "Marble Candle Holder Pair",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 28.0,
+        "final_sale": true
+      }
+    ],
+    "subtotal": 28.0,
+    "shipping_fee": 5.95,
+    "total": 33.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-19",
+    "shipped_at": "2026-11-21",
+    "delivered_at": "2026-11-24",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10022",
+    "customer_id": "C-015",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2006",
+        "name": "Weighted Blanket",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 89.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 89.0,
+    "shipping_fee": 0.0,
+    "total": 89.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-24",
+    "shipped_at": "2026-11-26",
+    "delivered_at": "2026-11-29",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10023",
+    "customer_id": "C-016",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1009",
+        "name": "Nova 14 Laptop",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 899.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 899.0,
+    "shipping_fee": 0.0,
+    "total": 899.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-23",
+    "shipped_at": "2026-11-25",
+    "delivered_at": "2026-11-28",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10024",
+    "customer_id": "C-017",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1007",
+        "name": "Orbit 10in Tablet",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 329.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 329.0,
+    "shipping_fee": 0.0,
+    "total": 329.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-11-27",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10025",
+    "customer_id": "C-018",
+    "status": "shipped",
+    "items": [
+      {
+        "sku": "HM-2007",
+        "name": "Cyclone Stand Mixer",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 189.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 189.0,
+    "shipping_fee": 0.0,
+    "total": 189.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "tracking_number": "TRK00025X",
+    "carrier": "UPS",
+    "last_tracking_event": "Departed regional facility",
+    "last_tracking_event_at": "2026-11-27",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10026",
+    "customer_id": "C-019",
+    "status": "shipped",
+    "items": [
+      {
+        "sku": "EL-1012",
+        "name": "Relay Mesh Wi-Fi 3-Pack",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 279.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 279.0,
+    "shipping_fee": 0.0,
+    "total": 279.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-18",
+    "shipped_at": "2026-11-20",
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "tracking_number": "TRK00026X",
+    "carrier": "UPS",
+    "last_tracking_event": "Departed regional facility",
+    "last_tracking_event_at": "2026-11-23",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10027",
+    "customer_id": "C-020",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1007",
+        "name": "Orbit 10in Tablet",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 329.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 329.0,
+    "shipping_fee": 0.0,
+    "total": 329.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2024-12-28",
+    "shipped_at": "2024-12-30",
+    "delivered_at": "2025-01-02",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10028",
+    "customer_id": "C-021",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1006",
+        "name": "Nimbus Noise-Cancelling Headphones",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 149.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 149.0,
+    "shipping_fee": 0.0,
+    "total": 149.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-19",
+    "shipped_at": "2026-10-21",
+    "delivered_at": "2026-10-24",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10029",
+    "customer_id": "C-022",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3005",
+        "name": "Fleece Joggers",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 55.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 55.0,
+    "shipping_fee": 0.0,
+    "total": 55.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-11-27",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10030",
+    "customer_id": "C-042",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "HM-2010",
+        "name": "Stoneware Dinner Set",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 110.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 110.0,
+    "shipping_fee": 0.0,
+    "total": 110.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-12-02",
+    "shipped_at": null,
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10031",
+    "customer_id": "C-023",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1013",
+        "name": "Tempo Digital Alarm Clock",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 39.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 39.0,
+    "shipping_fee": 5.95,
+    "total": 44.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-16",
+    "shipped_at": "2026-11-18",
+    "delivered_at": "2026-11-21",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10032",
+    "customer_id": "C-024",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "EL-1010",
+        "name": "Halo Fitness Band",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 59.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 59.0,
+    "shipping_fee": 0.0,
+    "total": 59.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-12-02",
+    "shipped_at": null,
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10033",
+    "customer_id": "C-024",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3004",
+        "name": "Waxed Canvas Jacket",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 165.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 165.0,
+    "shipping_fee": 0.0,
+    "total": 165.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-10",
+    "shipped_at": "2026-11-12",
+    "delivered_at": "2026-11-15",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10034",
+    "customer_id": "C-025",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3005",
+        "name": "Fleece Joggers",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 55.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 55.0,
+    "shipping_fee": 0.0,
+    "total": 55.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-26",
+    "shipped_at": "2026-10-28",
+    "delivered_at": "2026-10-31",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10035",
+    "customer_id": "C-043",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3006",
+        "name": "Leather Chelsea Boots",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 180.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 180.0,
+    "shipping_fee": 0.0,
+    "total": 180.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-17",
+    "shipped_at": "2026-11-19",
+    "delivered_at": "2026-11-22",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10036",
+    "customer_id": "C-026",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2005",
+        "name": "Bamboo Cutting Board Trio",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 32.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 32.0,
+    "shipping_fee": 5.95,
+    "total": 37.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-29",
+    "shipped_at": "2026-10-31",
+    "delivered_at": "2026-11-03",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10037",
+    "customer_id": "C-027",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2010",
+        "name": "Stoneware Dinner Set",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 110.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 110.0,
+    "shipping_fee": 0.0,
+    "total": 110.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-28",
+    "shipped_at": "2026-10-30",
+    "delivered_at": "2026-11-02",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10038",
+    "customer_id": "C-028",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1012",
+        "name": "Relay Mesh Wi-Fi 3-Pack",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 279.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 279.0,
+    "shipping_fee": 0.0,
+    "total": 279.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-29",
+    "shipped_at": "2026-10-31",
+    "delivered_at": "2026-11-03",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10039",
+    "customer_id": "C-030",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1006",
+        "name": "Nimbus Noise-Cancelling Headphones",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 149.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 149.0,
+    "shipping_fee": 0.0,
+    "total": 149.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-28",
+    "shipped_at": "2026-10-30",
+    "delivered_at": "2026-11-02",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10040",
+    "customer_id": "C-031",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3004",
+        "name": "Waxed Canvas Jacket",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 165.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 165.0,
+    "shipping_fee": 0.0,
+    "total": 165.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-09-29",
+    "shipped_at": "2026-10-01",
+    "delivered_at": "2026-10-04",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10041",
+    "customer_id": "C-032",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3007",
+        "name": "Snowflake Print Scarf",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 22.0,
+        "final_sale": true
+      },
+      {
+        "sku": "AP-3005",
+        "name": "Fleece Joggers",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 55.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 77.0,
+    "shipping_fee": 0.0,
+    "total": 77.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-16",
+    "shipped_at": "2026-11-18",
+    "delivered_at": "2026-11-21",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10042",
+    "customer_id": "C-029",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3006",
+        "name": "Leather Chelsea Boots",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 180.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 180.0,
+    "shipping_fee": 0.0,
+    "total": 180.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-11-27",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10043",
+    "customer_id": "C-033",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1010",
+        "name": "Halo Fitness Band",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 59.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 59.0,
+    "shipping_fee": 0.0,
+    "total": 59.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-23",
+    "shipped_at": "2026-11-25",
+    "delivered_at": "2026-11-28",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10044",
+    "customer_id": "C-035",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1008",
+        "name": "Vista 55in 4K TV",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 649.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 649.0,
+    "shipping_fee": 0.0,
+    "total": 649.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-21",
+    "shipped_at": "2026-11-23",
+    "delivered_at": "2026-11-26",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10045",
+    "customer_id": "C-038",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3004",
+        "name": "Waxed Canvas Jacket",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 165.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 165.0,
+    "shipping_fee": 0.0,
+    "total": 165.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-19",
+    "shipped_at": "2026-11-21",
+    "delivered_at": "2026-11-24",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10046",
+    "customer_id": "C-039",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2009",
+        "name": "Handwoven Wool Area Rug",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 540.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 540.0,
+    "shipping_fee": 0.0,
+    "total": 540.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-20",
+    "shipped_at": "2026-11-22",
+    "delivered_at": "2026-11-25",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10047",
+    "customer_id": "C-040",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1011",
+        "name": "Drift Portable Projector",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 479.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 479.0,
+    "shipping_fee": 0.0,
+    "total": 479.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": "2026-11-27",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10048",
+    "customer_id": "C-034",
+    "status": "shipped",
+    "items": [
+      {
+        "sku": "HM-2006",
+        "name": "Weighted Blanket",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 89.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 89.0,
+    "shipping_fee": 0.0,
+    "total": 89.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-21",
+    "shipped_at": "2026-11-23",
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "tracking_number": "TRK00048X",
+    "carrier": "UPS",
+    "last_tracking_event": "Departed regional facility",
+    "last_tracking_event_at": "2026-11-26",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10049",
+    "customer_id": "C-036",
+    "status": "shipped",
+    "items": [
+      {
+        "sku": "EL-1013",
+        "name": "Tempo Digital Alarm Clock",
+        "category": "electronics",
+        "qty": 2,
+        "unit_price": 39.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 78.0,
+    "shipping_fee": 0.0,
+    "total": 78.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-22",
+    "shipped_at": "2026-11-24",
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "tracking_number": "TRK00049X",
+    "carrier": "UPS",
+    "last_tracking_event": "Departed regional facility",
+    "last_tracking_event_at": "2026-11-27",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10050",
+    "customer_id": "C-037",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2007",
+        "name": "Cyclone Stand Mixer",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 189.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 189.0,
+    "shipping_fee": 0.0,
+    "total": 189.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-28",
+    "shipped_at": "2026-11-30",
+    "delivered_at": "2026-12-03",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10051",
+    "customer_id": "C-041",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "EL-1012",
+        "name": "Relay Mesh Wi-Fi 3-Pack",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 279.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 279.0,
+    "shipping_fee": 0.0,
+    "total": 279.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-12-02",
+    "shipped_at": null,
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10052",
+    "customer_id": "C-044",
+    "status": "shipped",
+    "items": [
+      {
+        "sku": "AP-3005",
+        "name": "Fleece Joggers",
+        "category": "apparel",
+        "qty": 2,
+        "unit_price": 55.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 110.0,
+    "shipping_fee": 14.95,
+    "total": 124.95,
+    "currency": "USD",
+    "shipping_method": "express",
+    "ordered_at": "2026-11-27",
+    "shipped_at": "2026-11-29",
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "tracking_number": "TRK00052X",
+    "carrier": "UPS",
+    "last_tracking_event": "Departed regional facility",
+    "last_tracking_event_at": "2026-12-02",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10053",
+    "customer_id": "C-046",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1007",
+        "name": "Orbit 10in Tablet",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 329.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 329.0,
+    "shipping_fee": 0.0,
+    "total": 329.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2025-05-27",
+    "shipped_at": "2025-05-29",
+    "delivered_at": "2025-06-01",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10054",
+    "customer_id": "C-045",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1010",
+        "name": "Halo Fitness Band",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 59.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 59.0,
+    "shipping_fee": 0.0,
+    "total": 59.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-08-30",
+    "shipped_at": "2026-09-01",
+    "delivered_at": "2026-09-04",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10055",
+    "customer_id": "C-048",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1006",
+        "name": "Nimbus Noise-Cancelling Headphones",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 149.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 149.0,
+    "shipping_fee": 0.0,
+    "total": 149.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2024-10-29",
+    "shipped_at": "2024-10-31",
+    "delivered_at": "2024-11-03",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10056",
+    "customer_id": "C-049",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "HM-2007",
+        "name": "Cyclone Stand Mixer",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 189.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 189.0,
+    "shipping_fee": 0.0,
+    "total": 189.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-12-02",
+    "shipped_at": null,
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10057",
+    "customer_id": "C-050",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2005",
+        "name": "Bamboo Cutting Board Trio",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 32.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 32.0,
+    "shipping_fee": 5.95,
+    "total": 37.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-18",
+    "shipped_at": "2026-11-20",
+    "delivered_at": "2026-11-23",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10058",
+    "customer_id": "C-047",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2006",
+        "name": "Weighted Blanket",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 89.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 89.0,
+    "shipping_fee": 0.0,
+    "total": 89.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-14",
+    "shipped_at": "2026-10-16",
+    "delivered_at": "2026-10-19",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10059",
+    "customer_id": "C-051",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "HM-2010",
+        "name": "Stoneware Dinner Set",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 110.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 110.0,
+    "shipping_fee": 0.0,
+    "total": 110.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-20",
+    "shipped_at": "2026-11-22",
+    "delivered_at": "2026-11-25",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10060",
+    "customer_id": "C-052",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1013",
+        "name": "Tempo Digital Alarm Clock",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 39.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 39.0,
+    "shipping_fee": 5.95,
+    "total": 44.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-21",
+    "shipped_at": "2026-11-23",
+    "delivered_at": "2026-11-26",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10061",
+    "customer_id": "C-052",
+    "status": "processing",
+    "items": [
+      {
+        "sku": "HM-2005",
+        "name": "Bamboo Cutting Board Trio",
+        "category": "home",
+        "qty": 1,
+        "unit_price": 32.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 32.0,
+    "shipping_fee": 5.95,
+    "total": 37.95,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-12-02",
+    "shipped_at": null,
+    "delivered_at": null,
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10062",
+    "customer_id": "C-054",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "AP-3006",
+        "name": "Leather Chelsea Boots",
+        "category": "apparel",
+        "qty": 1,
+        "unit_price": 180.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 180.0,
+    "shipping_fee": 0.0,
+    "total": 180.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-21",
+    "shipped_at": "2026-10-23",
+    "delivered_at": "2026-10-26",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10063",
+    "customer_id": "C-055",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1009",
+        "name": "Nova 14 Laptop",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 899.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 899.0,
+    "shipping_fee": 0.0,
+    "total": 899.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-10-07",
+    "shipped_at": "2026-10-09",
+    "delivered_at": "2026-10-12",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
+  },
+  {
+    "order_id": "ORD-10064",
+    "customer_id": "C-053",
+    "status": "delivered",
+    "items": [
+      {
+        "sku": "EL-1008",
+        "name": "Vista 55in 4K TV",
+        "category": "electronics",
+        "qty": 1,
+        "unit_price": 649.0,
+        "final_sale": false
+      }
+    ],
+    "subtotal": 649.0,
+    "shipping_fee": 0.0,
+    "total": 649.0,
+    "currency": "USD",
+    "shipping_method": "standard",
+    "ordered_at": "2026-11-08",
+    "shipped_at": "2026-11-10",
+    "delivered_at": "2026-11-13",
+    "payment_method": "card ending 4242",
+    "scenario": "eval order"
   }
 ]
