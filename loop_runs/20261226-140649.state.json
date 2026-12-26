@@ -1,0 +1,26 @@
+{
+  "run_id": "20261226-140649",
+  "status": "running",
+  "reason": "",
+  "params": {
+    "remote": true,
+    "iterations": 3,
+    "subset": "train",
+    "repeats": 3,
+    "screen_repeats": 1,
+    "screen_passing": 3,
+    "candidates": 3,
+    "provider": "local",
+    "model": "gpt-oss-20b",
+    "seed": 1000
+  },
+  "start": "v000",
+  "versions": {
+    "1.0": "v001",
+    "1.1": "v002",
+    "1.2": "v003"
+  },
+  "errored": [],
+  "updated_at": "2026-12-26T15:04:42",
+  "reused": null
+}
