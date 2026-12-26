@@ -154,3 +154,40 @@ def test_resume_after_kill_and_errors(server, tmp_path, workers):
 def test_old_one_run_format_still_reads():
     old = {"results": [{"id": "a", "all_passed": True, "error": None}, {"id": "b", "all_passed": False, "error": None}]}
     assert pass_rate(outcomes(old)) == 0.5
+
+
+def test_wording_checks_ignore_typography():
+    case = {"checks": {"reply_must_match": [r"5-7 business days", r"can't", r'"final sale"'],
+                       "reply_must_not_match": [r"-\$6"]}}
+    text = "5\u20117\u00a0business\u202fdays, can\u2019t, \u201cfinal\u2009sale\u201d"
+    for dash in "\u2010\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d":
+        assert R.normalise(dash) == "-"
+    checks = R.score_case(case, [{"type": "assistant", "text": text}], [])
+    assert all(c["passed"] for c in checks)
+    assert not R.score_case(case, [{"type": "assistant", "text": "\u2212$6.95"}], [])[-1]["passed"]
+
+
+def test_shards_merge_into_one_run(server, tmp_path):
+    h = with_model(load_harness(), "local", "scripted")
+    cases = R.load_cases(["refund_timeline", "return_happy", "damaged_on_arrival"])
+    shards = [R.evaluate(h, cases, repeats=2, shard=(i, 4), results_dir=tmp_path) for i in (1, 2, 3, 4)]
+    paths = [s["path"] for s in shards]
+    assert not R.run_is_usable(shards[0]["summary"]) and shards[0]["summary"]["pass_rate"] is None
+    run = R.merge(paths, tmp_path / "merged.json")
+    whole = R.evaluate(h, cases, repeats=2, save=False)
+    assert [(r["id"], r["repeat"]) for r in run["results"]] == [(r["id"], r["repeat"]) for r in whole["results"]]
+    assert R.run_is_usable(run["summary"]) and "shard" not in run["summary"]
+    for k in ("cases", "cases_passed", "pass_rate", "checks_passed", "mean_score", "hashes"):
+        assert run["summary"][k] == whole["summary"][k]
+
+    with pytest.raises(ValueError, match="missing"):
+        R.merge(paths[:3])
+    with pytest.raises(ValueError, match="duplicate"):
+        R.merge(paths + paths[:1])
+    renamed = R.evaluate(with_model(h, model="else"), cases, repeats=2, shard=(4, 4), results_dir=tmp_path)
+    with pytest.raises(ValueError, match="'model'"):
+        R.merge(paths[:3] + [renamed["path"]])
+    h.system_prompt += " Be brief."
+    edited = R.evaluate(h, cases, repeats=2, shard=(4, 4), results_dir=tmp_path)
+    with pytest.raises(ValueError, match="'hashes'"):
+        R.merge(paths[:3] + [edited["path"]])
