@@ -1,0 +1,17 @@
+{
+ "model": "gpt-oss-20b",
+ "shards": 4,
+ "seed": 15102563,
+ "jobs": [
+  {
+   "harness": "bench/0",
+   "cases": [
+    "return_happy",
+    "mixed_final_sale",
+    "cancel_already_shipped",
+    "refund_flag_escalation"
+   ],
+   "repeats": 1
+  }
+ ]
+}

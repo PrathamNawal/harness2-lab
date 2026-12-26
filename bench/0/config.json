@@ -1,0 +1,31 @@
+{
+  "name": "v0-baseline-groq",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "medium",
+  "max_tokens": 8192,
+  "max_tool_rounds": 12,
+  "store_date": "2026-12-03",
+  "enabled_tools": [
+    "lookup_customer",
+    "get_order",
+    "list_customer_orders",
+    "get_policy_document",
+    "search_policies",
+    "create_return_request",
+    "cancel_order",
+    "open_lost_package_investigation",
+    "open_warranty_claim",
+    "escalate_to_human"
+  ],
+  "use_memory": true,
+  "_alternatives": {
+    "anthropic": {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "max_tokens": 16000,
+      "fallbacks": "default"
+    }
+  }
+}
